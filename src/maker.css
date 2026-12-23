@@ -1,0 +1,87 @@
+/* Colours come from signal flags. The page is white and the codes are black because that
+   is what a camera reads best. Every rule is scoped to .qrm so the maker can be dropped
+   into another page. */
+.qrm, .qrm * { box-sizing: border-box; }
+.qrm {
+  color: #000; background: #fff; min-height: 100vh; padding: 40px 6vw 60px;
+  font: 17px/1.5 "Segoe UI", "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+}
+.qrm h1, .qrm button, .qrm label, .qrm legend, .qrm .qrm-label, .qrm .qrm-numbers {
+  font-family: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+}
+.qrm h1 { font-size: 54px; line-height: 1.05; font-weight: 600; margin: 0 0 14px; letter-spacing: -0.5px; text-wrap: balance; }
+.qrm p { margin: 0 0 14px; max-width: 34em; color: inherit; }
+.qrm [hidden] { display: none !important; }
+
+.qrm-mark { display: inline-block; width: 26px; height: 26px; border: 4px solid #0b3b84; padding: 4px; vertical-align: -5px; margin-right: 10px; }
+.qrm-mark i { display: block; width: 10px; height: 10px; background: #0b3b84; }
+.qrm-name { font-size: 20px; margin-bottom: 44px; }
+
+.qrm-setup { display: flex; flex-wrap: wrap; align-items: flex-start; }
+.qrm-form { flex: 1 1 420px; max-width: 620px; margin: 0 6vw 40px 0; }
+.qrm-preview { flex: 1 1 380px; max-width: 760px; }
+.qrm-preview canvas { display: block; width: 100%; border: 14px solid #000; background: #fff; }
+.qrm-preview p { margin-top: 16px; }
+
+.qrm label, .qrm legend, .qrm .qrm-label { display: block; font-size: 19px; font-weight: 600; margin: 0 0 6px; padding: 0; }
+.qrm-field { margin: 0 0 28px; padding: 0; border: 0; min-width: 0; }
+.qrm .qrm-note { font-size: 15px; color: #3c4654; margin: 8px 0 0; }
+
+.qrm-drop { display: block; position: relative; border: 3px dashed #0b3b84; padding: 26px 24px; cursor: pointer; color: #0b3b84; word-wrap: break-word; overflow-wrap: anywhere; }
+.qrm-drop.qrm-over, .qrm-drop:hover { background: #e4edfb; }
+.qrm-drop.qrm-chosen { border-style: solid; color: #000; }
+.qrm-drop input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+.qrm input[type=text], .qrm input[type=password], .qrm select {
+  font: inherit; color: #000; background: #fff; border: 2px solid #000; border-radius: 0; padding: 8px 10px; height: 46px;
+}
+.qrm-password { display: flex; }
+.qrm-password input { flex: 1 1 auto; min-width: 0; }
+.qrm-password button { margin-left: 8px; }
+
+.qrm label.qrm-choice { display: flex; align-items: flex-start; font: inherit; padding: 9px 0; margin: 0; cursor: pointer; }
+.qrm-choice input { margin: 5px 12px 0 2px; width: 17px; height: 17px; flex: none; accent-color: #0b3b84; }
+.qrm-choice span { flex: 1 1 auto; }
+.qrm-choice small { display: block; font-size: 15px; color: #3c4654; }
+.qrm-choice b { flex: none; margin-left: 16px; font-weight: 600; }
+
+.qrm button { font-size: 19px; font-weight: 600; line-height: 1; height: 46px; padding: 0 18px; border: 2px solid #0b3b84; border-radius: 0; background: #fff; color: #0b3b84; cursor: pointer; white-space: nowrap; }
+.qrm button:hover { background: #e4edfb; }
+.qrm button.qrm-main { background: #0b3b84; color: #fff; }
+.qrm button.qrm-main:hover { background: #072a61; }
+.qrm button:disabled { border-color: #9aa5b5; background: #e8ebf0; color: #5b6675; cursor: default; }
+.qrm button.qrm-link { border: 0; padding: 0; height: auto; background: none; font: inherit; font-size: 16px; text-decoration: underline; }
+.qrm button:focus, .qrm input:focus, .qrm select:focus, .qrm-drop.qrm-focus { outline: 4px solid #ffb81c; outline-offset: 2px; }
+.qrm button:focus:not(:focus-visible) { outline: 0; }
+
+.qrm-progress { height: 14px; background: #dbe3ef; margin: 0 0 10px; }
+.qrm-progress i { display: block; height: 100%; width: 0; background: #0b3b84; }
+.qrm-error { border-left: 8px solid #e4002b; padding: 6px 0 6px 14px; margin: 0 0 20px; }
+
+/* The screen that gets filmed. Pure white all around, nothing moving but the codes. */
+.qrm-stage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; background: #fff; }
+.qrm-stage canvas { position: absolute; }
+.qrm-bar { position: absolute; left: 0; right: 0; bottom: 0; min-height: 64px; padding: 7px 16px; display: flex; flex-wrap: wrap; align-items: center; background: #fff; }
+.qrm .qrm-bar > * { margin: 2px 10px 2px 0; }
+.qrm .qrm-bar button { padding: 0 14px; }
+.qrm-bar .qrm-numbers { font-size: 28px; line-height: 46px; font-weight: 600; white-space: nowrap; }
+.qrm-bar .qrm-numbers small { font-size: 18px; font-weight: 400; }
+.qrm .qrm-bar label { display: flex; align-items: center; font-size: 17px; white-space: nowrap; }
+.qrm-bar label input, .qrm-bar label select { margin-left: 8px; }
+.qrm-bar .qrm-only { width: 9.5em; }
+.qrm .qrm-bar .qrm-error { padding: 2px 0 2px 10px; flex-basis: 100%; }
+.qrm .qrm-bar .qrm-gap { flex: 1 1 0; margin: 0; }
+
+.qrm .qrm-bar .qrm-more { position: absolute; right: 16px; bottom: 100%; margin: 0; width: 400px; max-width: calc(100vw - 32px); max-height: calc(100vh - 80px); overflow: auto; background: #fff; border: 3px solid #0b3b84; padding: 18px 20px 6px; }
+.qrm .qrm-more label { display: flex; align-items: center; justify-content: space-between; font-size: 17px; margin-bottom: 12px; }
+.qrm-more p { font-size: 15px; margin-bottom: 14px; }
+.qrm-more .qrm-row { display: flex; margin-bottom: 8px; }
+.qrm .qrm-more .qrm-row button { flex: 1; margin-right: 8px; padding: 0 8px; }
+.qrm .qrm-more .qrm-row button:last-child { margin-right: 0; }
+.qrm-more code { font: 600 17px/1.5 Bahnschrift, "DIN Alternate", Arial, sans-serif; word-break: break-all; }
+
+@media (max-width: 700px) {
+  .qrm { padding-top: 24px; }
+  .qrm h1 { font-size: 38px; }
+  .qrm-name { margin-bottom: 24px; }
+}

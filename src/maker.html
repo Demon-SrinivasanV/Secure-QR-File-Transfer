@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- This line makes the browser refuse every network connection from this page. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR maker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'%3E%3Cpath fill='%23fff' d='M0 0h7v7H0z'/%3E%3Cpath fill='%230b3b84' d='M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2z' fill-rule='evenodd'/%3E%3C/svg%3E">
+<style>
+html, body { margin: 0; }
+/* include: maker.css */
+</style>
+</head>
+<body>
+<div id="maker"><noscript>This page needs JavaScript. It runs entirely on this computer.</noscript></div>
+<script>
+/* include: bytes.js crypto.js deflate.js gf256.js transport.js container.js transfer.js qr-common.js qr-encode.js maker.js */
+SQ.mountMaker(document.getElementById('maker'));
+</script>
+</body>
+</html>

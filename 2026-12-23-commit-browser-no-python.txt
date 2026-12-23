@@ -1,0 +1,117 @@
+[Secure-QR-File-Transfer] ==> [Browser, No Python]
+
+The tool, written again as two web pages: a QR maker and a QR reader. Owner, 12-23: "it needs to be self contained as much as possible", "Each file needs to be split at a binary level", "so that no device ever connects to the machine but I can still move files out of it when needed", "it needs to indicate when it has successfully read a qr and flash a green border on the image"; then "update the readme with indepth animations and screenshots".
+
+Why a rewrite. Owner: "You are allowed a rewrite completely if necessary but it has to be justified". The Python script tied together six pip packages (qrcode, pillow, pyzbar, opencv-python, numpy, cryptography) and the zbar library. A computer that has only a browser can run none of that, so nothing could be carried over. The script also had a fault: its codes did not say how many there are, so when the last ones were missing it noticed nothing and saved a file that was cut short. The new codes have their own format (SQ2) and carry the total. The reader does not understand the old ones; the script stays in the history (git show a936c07:Secure_QR_File_Transfer.py).
+
+QR maker, for the isolated computer. Takes any file, splits it at binary level and shows it as numbered QR codes, as many at a time as a phone, a phone filming in 4K or a screen recorder can take in. Nothing moves until Play, so there is time to aim. Back, Next, screens per second, full screen, bigger codes and more spares help when reading is difficult. Show only takes numbers (17, 23-25) and shows just those. A resume code brings back exactly the same codes after the page was closed. A password is optional; with one, the content, name and size of the file are encrypted. Another web application can take the maker in with SQ.mountMaker(element, file) or an iframe.
+
+QR reader, for your own device. Reads videos, a live camera, a shared window, photos, screenshots, and text from other scanner apps. The frame around the picture is yellow while some codes on the screen cannot be read, and turns green, with a flash and a beep, once all of them are in. A map shows every code by its number, missed ones in red, with the numbers to show again. What was read stays in the browser's database, so a transfer can go on another day. A file is offered for saving only if its SHA-256 matches.
+
+Missed codes. Every code carries its number, the total and a CRC-32. For every ten codes there is one spare (Reed-Solomon, in groups of up to 128), and a spare can stand in for any code of its group. 16 groups take turns, so a moment out of focus costs each of them only a few codes.
+
+Nothing from outside. The QR encoder and decoder, SHA-256, PBKDF2, AES-256-GCM, DEFLATE, the spares and the MP4 reader are all written here. No packages, no server, no internet, and both pages tell the browser to refuse every connection. The tests compare the encryption with OpenSSL; nobody else has audited it.
+
+Speed, calculated for a 1920 x 1080 screen and a file that does not compress: 1 MB takes 35 seconds with a phone, 9 seconds with a phone in 4K or a screen recorder; 1 GB takes 9.6 hours and 2.5 hours.
+
+README, for people who are new to this: the idea, each step with pictures, missed codes, times, questions and answers, and the technical part at the end. The pictures show the real pages; the room, the phone and the monitor around them are drawn.
+
+Checked 12-23: node --test test/, 44 passed. In Chrome, from the maker's screen to the saved file, every file the same byte for byte: screenshots in 10 setups, simulated phone films (H.264, HEVC, 4K), recordings of the playing maker, a simulated live camera, missed screens shown again by number, and a transfer continued with its resume code. 1.2 GB through the reader with every 11th code left out, the codes handed over as text: 125 seconds, 68 MB of JavaScript memory. In WebKit, Safari's engine, the maker's codes can be read, and the reader rebuilds the same file from screenshots and HEVC. The README's links, picture descriptions and animations in a local preview, light and dark.
+
+Not tried: a real phone in front of a real screen, Firefox, Safari's camera, a really old browser (only Chrome with the newer features taken away), a processor other than the Apple M2, and the README on GitHub itself.
+
+>> README.md
+Written again. First for everyone: the idea, what you need, step by step, missed codes, times, questions and answers. Then for technical readers: security, what the reader accepts, building the maker into another application, how it works inside, what was tested and what was not.
+
+>> Secure_QR_File_Transfer.py
+Removed. The two pages replace it.
+
+>> qr-maker.html, qr-reader.html
+New, made by build.js. The finished pages, 106 KB and 193 KB, each a single file with everything in it. They open with a double click.
+
+>> build.js
+New. Puts the files in src together into the two pages. Needs only Node.js, and only after a change.
+
+>> docs > how-it-works.svg, pieces.svg, spare-codes.svg
+New. Animated drawings: the way from one computer to the other; a picture cut into twelve numbered pieces and put back in order; a spare that replaces a missed code, and a code that is shown again. They stand still for people who have turned animations off.
+
+>> docs > filming.svg
+New. How to hold the phone: one good example and three bad ones.
+
+>> docs > maker.gif, reader.gif, live-camera.gif, missed-codes.gif
+New. Recordings of the real pages: making and playing the codes, opening a film, reading with a camera (yellow under a lamp, then green), and showing missed codes again.
+
+>> docs > maker-form.png, maker-bar.png
+New. The maker's form and the controls below the codes, numbered as the README explains them.
+
+>> docs > password.png, frame-black.png, frame-yellow.png, frame-green.png
+New. The reader asking for the password, and what the colours of its frame mean.
+
+>> src > bytes.js
+New. UTF-8, CRC-32, Base41 for the data in the codes, and Base32 for what people type by hand.
+
+>> src > crypto.js
+New. SHA-256, HMAC, PBKDF2 and AES-256-GCM. Browsers offer their own only to pages they consider secure, which an application on an isolated network often is not.
+
+>> src > deflate.js
+New. Compression and decompression with DEFLATE, the format inside ZIP files.
+
+>> src > gf256.js
+New. The arithmetic behind error correction, shared by the QR codes and the spares.
+
+>> src > transport.js
+New. From bytes to numbered codes and back: the text of a code, groups and spares, rebuilding a group, and lists of numbers such as 17, 23-25.
+
+>> src > container.js
+New. From a file to the bytes in the codes: blocks of 256 KB, each compressed if that makes it smaller, then encrypted or given a checksum. Blocks are made when they are needed, so a large file is never held in memory.
+
+>> src > transfer.js
+New. One file on its way out: loads the codes asked for, gives their text, changes their size, writes and reads resume codes. This is the part for another application to call.
+
+>> src > unseal.js
+New. The reverse of container.js: decrypts, unpacks and checks block by block. Tells a wrong password from damaged data, and says which part has to be read again.
+
+>> src > incoming.js
+New. One file on its way in: which codes were read, missed or are no longer needed, and when a group can be rebuilt. At most 64 unfinished groups are held in memory.
+
+>> src > store.js
+New. Keeps what was read in the browser's database (IndexedDB), or in memory if the browser does not allow that or the disk is full.
+
+>> src > qr-common.js
+New. What the QR standard fixes for all 40 sizes: where every module lies, and how the data is divided.
+
+>> src > qr-encode.js
+New. Turns text into a QR code.
+
+>> src > qr-decode.js
+New. Finds and reads every QR code in a picture, also if it is tilted, upside down, dark, blurred or bent by the lens.
+
+>> src > mp4.js
+New. Finds the frames in MP4 and MOV files, so they go straight to the browser's video decoder. That is faster than playing the film, and no frame is skipped.
+
+>> src > pictures.js
+New. Pictures from image files, films, cameras and shared windows. A film that cannot be decoded directly is played instead.
+
+>> src > readers.js
+New. Reads pictures on several processor cores, leaves out those that show nothing new, and knows when every code on a screen has been read.
+
+>> src > maker.js, maker.css, maker.html
+New. The QR maker's page: the form, the codes and the controls. Like everything it uses, it is plain ES5, because browsers on isolated computers are often old.
+
+>> src > reader.js, reader.css, reader.html
+New. The QR reader's page: camera, films, pictures, shared window and pasted text; the coloured frame with its flash (never more than two a second) and beep; the map of codes; password and saving.
+
+>> test > helpers.js, camera.js
+New. Loads the code for the tests, and a pretend camera that tilts, blurs, darkens and compresses a picture of the codes as a phone would.
+
+>> test > core.test.js
+New, 9 tests. Bytes, encryption and compression, compared with Node's own OpenSSL and zlib.
+
+>> test > qr.test.js
+New, 15 tests. Codes drawn, photographed badly and read back; when a screen counts as read; no screen of a film skipped, at any speed.
+
+>> test > mp4.test.js
+New, 3 tests. Frames found in MP4 and MOV files, the iPhone's HEVC included; damaged files turned down.
+
+>> test > transfer.test.js
+New, 17 tests. Files of every size, plain and encrypted; codes lost, listed by number and sent again; wrong passwords and damaged data; going on after the page was closed.
