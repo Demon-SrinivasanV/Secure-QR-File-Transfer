@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge"> <!-- or Internet Explorer imitates version 7 on company networks -->
 <!-- This line makes the browser refuse every network connection from this page. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QR maker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'%3E%3Cpath fill='%23fff' d='M0 0h7v7H0z'/%3E%3Cpath fill='%230b3b84' d='M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2z' fill-rule='evenodd'/%3E%3C/svg%3E">
@@ -14,6 +16,7 @@ html, body { margin: 0; }
    into another page. */
 .qrm, .qrm * { box-sizing: border-box; }
 .qrm {
+  color-scheme: only light; /* some browsers darken pages by themselves, but codes need white around them */
   color: #000; background: #fff; min-height: 100vh; padding: 40px 6vw 60px;
   font: 17px/1.5 "Segoe UI", "Helvetica Neue", "Noto Sans", Arial, sans-serif;
 }
@@ -47,6 +50,7 @@ html, body { margin: 0; }
   font: inherit; color: #000; background: #fff; border: 2px solid #000; border-radius: 0; padding: 8px 10px; height: 46px;
 }
 .qrm-password { display: flex; }
+.qrm input:-ms-input-placeholder { color: #757575; } /* Internet Explorer shows examples like real input */
 .qrm-password input { flex: 1 1 auto; min-width: 0; }
 .qrm-password button { margin-left: 8px; }
 
@@ -65,12 +69,13 @@ html, body { margin: 0; }
 .qrm button:focus, .qrm input:focus, .qrm select:focus, .qrm-drop.qrm-focus { outline: 4px solid #ffb81c; outline-offset: 2px; }
 .qrm button:focus:not(:focus-visible) { outline: 0; }
 
-.qrm-progress { height: 14px; background: #dbe3ef; margin: 0 0 10px; }
+.qrm-progress { height: 14px; background: #dbe3ef; margin: 0 0 10px; forced-color-adjust: none; }
 .qrm-progress i { display: block; height: 100%; width: 0; background: #0b3b84; }
 .qrm-error { border-left: 8px solid #e4002b; padding: 6px 0 6px 14px; margin: 0 0 20px; }
 
-/* The screen that gets filmed. Pure white all around, nothing moving but the codes. */
-.qrm-stage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; background: #fff; }
+/* The screen that gets filmed. Pure white all around, also with a contrast theme of Windows,
+   and nothing moving but the codes. */
+.qrm-stage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; color: #000; background: #fff; forced-color-adjust: none; }
 .qrm-stage canvas { position: absolute; }
 .qrm-bar { position: absolute; left: 0; right: 0; bottom: 0; min-height: 64px; padding: 7px 16px; display: flex; flex-wrap: wrap; align-items: center; background: #fff; }
 .qrm .qrm-bar > * { margin: 2px 10px 2px 0; }
@@ -1162,12 +1167,13 @@ html, body { margin: 0; }
 
   // Finds codes in text from another scanner app, whatever it put between them.
   function parseFrames(text) {
-    var out = [], pieces = text.split(PREFIX), rest = /[^0-9A-Z$*\-.\/:][\s\S]*$/;
+    // Looks for more than the prefix, because a transfer id may end in "SQ2" as well.
+    var out = [], pieces = text.split(/SQ2:(?=[\d\s]+\/[\d\s]+:)/);
     for (var i = 1; i < pieces.length; i++) {
-      // A code ends at the first character that cannot be part of one, unless the app
-      // wrapped long lines.
-      var f = parseFrame(PREFIX + pieces[i].replace(rest, '')) ||
-              parseFrame(PREFIX + pieces[i].replace(/\s+/g, '').replace(rest, ''));
+      // A code ends at the first character that cannot be part of one.
+      var words = pieces[i].slice(0, 9999).replace(/[^0-9A-Z$*\-.\/:\s][\s\S]*$/, '').split(/\s+/);
+      // Mostly it is the first word. But some apps wrap long lines, and some add the time.
+      for (var n = 0, code = PREFIX, f = null; !f && n < words.length; n++) f = parseFrame(code += words[n]);
       if (f) out.push(f);
     }
     return out;
@@ -1292,25 +1298,46 @@ html, body { margin: 0; }
   // ---- Keys ----
 
   /*
-   * Runs PBKDF2 in short steps so the page stays alive. Calls done(keys).
-   * keys.seal encrypts; keys.nonce derives each nonce from the data it protects. A
+   * Runs PBKDF2 and calls done(master key). The browser's own version gives the same result
+   * as ours, and is hundreds of times faster where scripts are not compiled for safety.
+   * Ours runs in short steps so the page stays alive.
+   */
+  function stretch(password, salt, iterations, progress, done) {
+    function ourselves() {
+      var work = new SQ.Pbkdf2(password, salt, iterations);
+      (function next() {
+        if (work.step(20000)) {
+          done(work.key());
+          return;
+        }
+        progress(1 - work.left / iterations);
+        soon(next);
+      })();
+    }
+    var subtle = root.crypto && root.crypto.subtle;
+    progress(0);
+    if (!subtle) {
+      ourselves();
+      return;
+    }
+    subtle.importKey('raw', password, { name: 'PBKDF2' }, false, ['deriveBits']).then(function (key) {
+      return subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: iterations }, key, 256);
+    }).then(function (bits) { done(new Uint8Array(bits)); }, ourselves);
+  }
+
+  /*
+   * Turns a password into keys and calls done(keys).
+   * keys.box encrypts; keys.nonce derives each nonce from the data it protects. A
    * nonce can then only repeat for identical data, even when a salt is used again.
    */
   function deriveKeys(password, salt, iterations, progress, done) {
     if (password.normalize) password = password.normalize('NFC');
-    var work = new SQ.Pbkdf2(SQ.utf8Encode(password), salt, iterations);
-    (function next() {
-      if (!work.step(20000)) {
-        progress(1 - work.left / iterations);
-        soon(next);
-        return;
-      }
-      var master = work.key();
+    stretch(SQ.utf8Encode(password), salt, iterations, progress, function (master) {
       done({
         box: new SQ.Aes256Gcm(SQ.hmac(master, [SQ.utf8Encode('SQ2 encrypt')])),
         nonce: SQ.hmac(master, [SQ.utf8Encode('SQ2 nonce')])
       });
-    })();
+    });
   }
 
   // ---- Records ----
@@ -1642,6 +1669,21 @@ html, body { margin: 0; }
     });
   };
 
+  /*
+   * Which of the places on the screen a code should take: `i` says which of the codes on
+   * that screen it is, and `screen` and `pass` which screen in which pass. All count from 0,
+   * and so do the places, row by row.
+   *
+   * It is another place on every screen and in every pass. If part of the screen can never
+   * be read, because of a reflection or because the camera does not see it all, that costs
+   * each group of codes only a few, and the next pass shows them somewhere else: one row
+   * and one column further on.
+   */
+  function placeOnScreen(i, screen, pass, columns, rows) {
+    var further = columns > 1 ? columns + 1 : 1; // in a single column there is only the next row
+    return (i + screen + pass * further) % (columns * rows);
+  }
+
   // ---- Resume codes: transfer id, chunk size, spares ----
 
   function resumeCode(id, chunkSize, spare) {
@@ -1656,6 +1698,7 @@ html, body { margin: 0; }
   }
 
   SQ.openTransfer = openTransfer;
+  SQ.placeOnScreen = placeOnScreen;
   SQ.resumeCode = resumeCode;
 })(typeof self !== 'undefined' ? self : globalThis);
 
@@ -2061,6 +2104,12 @@ html, body { margin: 0; }
     return root.devicePixelRatio || 1;
   }
 
+  // Without the scrollbar of the page behind. On a Mac it floats above the page, but on
+  // Windows and Linux it takes some of the width and would cover the outermost codes.
+  function windowWidth() {
+    return document.documentElement.clientWidth || root.innerWidth;
+  }
+
   function group(n) { // 1234567 -> 1,234,567
     return String(n).replace(/\B(?=(\d{3})+$)/g, ',');
   }
@@ -2185,7 +2234,7 @@ html, body { margin: 0; }
     // How codes would be arranged on this screen, for one of the CAPTURES.
     function suggest(name) {
       var ratio = pixelRatio();
-      return arrange(Math.floor(root.innerWidth * ratio), Math.floor((root.innerHeight - BAR) * ratio), moduleSize(CAPTURES[name]), 0, 0);
+      return arrange(Math.floor(windowWidth() * ratio), Math.floor((root.innerHeight - BAR) * ratio), moduleSize(CAPTURES[name]), 0, 0);
     }
 
     function choose(chosen) {
@@ -2197,20 +2246,20 @@ html, body { margin: 0; }
       estimate();
     }
 
-    // Seconds for one pass of a file that does not compress.
+    // How long one pass of a file takes that does not compress. '' if it has too many codes.
     function passTime(name, grid, bytes) {
       var plan = SQ.plan(bytes, SQ.qrCapacity(grid.version, LEVEL), 10);
-      return plan ? Math.ceil(plan.layout.total / (grid.rows * grid.columns)) / CAPTURES[name].speed : Infinity;
+      return plan ? duration(Math.ceil(plan.layout.total / (grid.rows * grid.columns)) / CAPTURES[name].speed) : '';
     }
 
     function estimate() {
       var name, grid;
       for (name in CAPTURES) {
         grid = suggest(name);
-        ui['time-' + name].textContent = file ? duration(passTime(name, grid, file.size + 300)) : '';
+        ui['time-' + name].textContent = file ? passTime(name, grid, file.size + 300) : '';
       }
       grid = suggest(capture);
-      var count = grid.rows * grid.columns, codes = [], sample = 'QR MAKER ';
+      var count = grid.rows * grid.columns, codes = [], sample = 'QR MAKER ', time = file && passTime(capture, grid, file.size + 300);
       while (sample.length < SQ.qrCapacity(grid.version, LEVEL)) sample += (sample.length * 7919 % 2027).toString(36).toUpperCase();
       for (var n = 0; n < count; n++) {
         codes.push(SQ.qrEncode((n + sample).slice(0, SQ.qrCapacity(grid.version, LEVEL)), grid.version, LEVEL, n % 8));
@@ -2219,10 +2268,11 @@ html, body { margin: 0; }
       paintCodes(small, codes, grid);
       enlarge(small, ui.preview, 3);
       ui.estimate.textContent = (count === 1 ? 'One code' : count + ' codes') + ' at a time, ' + CAPTURES[capture].speed + ' times a second.' +
-        (file ? ' This file takes at most ' + duration(passTime(capture, grid, file.size + 300)) + ', less if it compresses well.' : '') +
+        (time ? ' This file takes at most ' + time + ', less if it compresses well.' : file ? ' This file is too large for them.' : '') +
         ' Nothing moves until you press Play, so there is time to aim the camera.';
     }
 
+    on(ui.file, 'click', function () { ui.file.value = ''; }); // so a file that was changed can be chosen again
     on(ui.file, 'change', function () {
       if (ui.file.files.length) choose(ui.file.files[0]);
     });
@@ -2236,9 +2286,11 @@ html, body { margin: 0; }
     on(setup, 'drop', function (event) {
       event.preventDefault();
       ui.drop.className = ui.drop.className.replace(' qrm-over', '');
-      var dropped = event.dataTransfer.files;
+      var dropped = event.dataTransfer.files, item = event.dataTransfer.items && event.dataTransfer.items[0];
+      var entry = item && item.webkitGetAsEntry && item.webkitGetAsEntry();
       if (!stage.hidden || cancelWork || !dropped.length) return;
       if (dropped.length > 1) fail(ui.error, 'One file at a time, please. To send several, zip them into one first.');
+      else if (entry && entry.isDirectory) fail(ui.error, 'That is a folder. Zip it first, then choose the zip file.');
       else choose(dropped[0]);
     });
     on(ui.reveal, 'click', function () {
@@ -2267,7 +2319,7 @@ html, body { margin: 0; }
     }
 
     on(ui.make, 'click', function () {
-      var grid = suggest(capture);
+      var grid = suggest(capture), resume = ui.resume.value.replace(/\s+/g, '');
       fail(ui.error);
       working(true);
       cancelWork = SQ.openTransfer(file, {
@@ -2275,7 +2327,7 @@ html, body { margin: 0; }
         password: ui.password.value,
         chars: SQ.qrCapacity(grid.version, LEVEL),
         spare: 10,
-        resume: ui.resume.value.replace(/\s+/g, '')
+        resume: resume
       }, function (part, what) {
         ui.done.style.width = Math.round(part * 100) + '%';
         ui.doing.textContent = what === 'key' ? 'Turning the password into a key' : 'Reading and compressing the file';
@@ -2283,7 +2335,7 @@ html, body { margin: 0; }
         cancelWork = null;
         working(false);
         if (error) fail(ui.error, error.message);
-        else openStage(transfer, !!ui.resume.value);
+        else openStage(transfer, !!resume);
       });
     });
     on(ui.cancel, 'click', function () {
@@ -2325,6 +2377,11 @@ html, body { margin: 0; }
 
     function openStage(opened, resumed) {
       count = extra = 0;
+      if (resumed) { // with as many spare codes as last time
+        for (var i = 0; i < ui.spare.options.length; i++) {
+          if (SQ.Layout.spareFor(opened.layout.chunks, +ui.spare.options[i].value) === opened.layout.spare) spare = +ui.spare.options[i].value;
+        }
+      }
       ui.speed.value = CAPTURES[capture].speed;
       stage.hidden = false;
       reserve(opened.total);
@@ -2338,6 +2395,7 @@ html, body { margin: 0; }
       ui.numbers.style.minWidth = 0;
       label(group(total) + '\u2013' + group(total), ' of ' + group(total) + ', pass 9');
       ui.numbers.style.minWidth = ui.numbers.offsetWidth + 'px';
+      label('\u00a0', '\u00a0'); // nothing to say until the first codes are painted
     }
 
     function label(numbers, rest) {
@@ -2377,7 +2435,7 @@ html, body { margin: 0; }
     // The arrangement of `count` codes (0 for the best number) of one version (or the best).
     function fit(version, least, count) {
       var ratio = pixelRatio(), height = root.innerHeight - Math.max(BAR, ui.bar.offsetHeight);
-      return arrange(Math.floor(root.innerWidth * ratio), Math.floor(height * ratio), least, version, count);
+      return arrange(Math.floor(windowWidth() * ratio), Math.floor(height * ratio), least, version, count);
     }
 
     function layOut() {
@@ -2398,8 +2456,9 @@ html, body { margin: 0; }
     }
 
     // Loads and paints the screen that starts at `index`, then calls ready(screen).
-    function paint(index, ready) {
-      var numbers = numbersFrom(index, grid.rows * grid.columns), forGrid = grid, forTransfer = transfer;
+    function paint(index, pass, ready) {
+      var places = grid.rows * grid.columns, screen = Math.floor(index / places);
+      var numbers = numbersFrom(index, places), forGrid = grid, forTransfer = transfer;
       transfer.load(numbers, function (error) {
         if (grid !== forGrid || transfer !== forTransfer) return; // changed meanwhile
         if (error) {
@@ -2411,7 +2470,8 @@ html, body { margin: 0; }
         for (var n = 0; n < numbers.length; n++) {
           // The data looks random, so one mask is as good as another. Taking a different one
           // in each pass makes a code that was hard to read look different the next time.
-          codes.push(SQ.qrEncode(transfer.text(numbers[n], n + 1, numbers.length, Math.floor(index / (grid.rows * grid.columns))), version, LEVEL, (numbers[n] + pass) % 8));
+          codes[SQ.placeOnScreen(n, screen, pass - 1, grid.columns, grid.rows)] =
+            SQ.qrEncode(transfer.text(numbers[n], n + 1, numbers.length, screen), version, LEVEL, (numbers[n] + pass) % 8);
         }
         paintCodes(canvas, codes, grid);
         ready({ index: index, numbers: numbers, canvas: canvas });
@@ -2420,7 +2480,7 @@ html, body { margin: 0; }
 
     function show() {
       if (ahead && ahead.index === position) display(ahead);
-      else paint(position, display);
+      else paint(position, pass, display);
     }
 
     function display(screen) {
@@ -2430,14 +2490,14 @@ html, body { margin: 0; }
       canvas.style.width = canvas.width / ratio + 'px';
       canvas.style.height = canvas.height / ratio + 'px';
       // Whole screen pixels, or the browser would blur the edges.
-      canvas.style.left = Math.floor((root.innerWidth * ratio - canvas.width) / 2) / ratio + 'px';
+      canvas.style.left = Math.max(0, Math.floor((windowWidth() * ratio - canvas.width) / 2)) / ratio + 'px';
       canvas.style.top = Math.max(0, Math.floor(((root.innerHeight - ui.bar.offsetHeight) * ratio - canvas.height) / 2)) / ratio + 'px';
       var text = numbers.length === 1 ? group(last) : last - numbers[0] === numbers.length - 1
         ? group(numbers[0]) + '\u2013' + group(last) : group(numbers[0]) + ' \u2026 ' + group(last);
       label(text, ' of ' + group(transfer.total) + (pass > 1 ? ', pass ' + pass : ''));
       describe();
       ahead = null;
-      paint(following(1), function (next) { ahead = next; });
+      paint(following(1), pass + (startsOver(1) ? 1 : 0), function (next) { ahead = next; });
       transfer.load(numbersFrom(position + grid.rows * grid.columns, 200), function () {});
     }
 
@@ -2453,10 +2513,14 @@ html, body { margin: 0; }
       return ((Math.floor(position / places) + steps) % screens + screens) % screens * places;
     }
 
+    // Whether going on by `steps` leads back to the start. A single screen just stays on.
+    function startsOver(steps) {
+      return steps > 0 && following(steps) <= position && length > grid.rows * grid.columns;
+    }
+
     function move(steps) {
-      var next = following(steps);
-      if (steps > 0 && next <= position && length > grid.rows * grid.columns) pass++;
-      position = next;
+      if (startsOver(steps)) pass++;
+      position = following(steps);
       show();
     }
 
@@ -2529,6 +2593,9 @@ html, body { margin: 0; }
     on(ui.back, 'click', function () { pause(); move(-1); });
     on(ui.speed, 'change', describe);
     on(ui.only, 'change', applyOnly);
+    on(ui.only, 'keydown', function (event) {
+      if (event.keyCode === 13) ui.only.blur(); // counts as a change in every browser, and the space bar plays again
+    });
     on(ui.all, 'click', function () { ui.only.value = ''; applyOnly(); });
     on(ui.settings, 'click', function () { ui.more.hidden = !ui.more.hidden; });
     on(ui.count, 'change', function () { count = +ui.count.value; position = 0; layOut(); });
@@ -2582,6 +2649,11 @@ html, body { margin: 0; }
   SQ.mountMaker = mountMaker;
 })(typeof self !== 'undefined' ? self : globalThis);
 SQ.mountMaker(document.getElementById('maker'));
+</script>
+<script>
+// Very old browsers stop at the script above.
+if (!document.querySelector('.qrm')) document.getElementById('maker').innerHTML =
+  '<h1>QR maker</h1><p>This browser is too old for this page. Is there another one on this computer?</p>';
 </script>
 </body>
 </html>

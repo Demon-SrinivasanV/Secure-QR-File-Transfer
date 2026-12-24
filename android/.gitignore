@@ -1,0 +1,3 @@
+# Signs the app. Whoever has it can make updates for it.
+signing-key.p12
+build/

@@ -43,25 +43,46 @@
   // ---- Keys ----
 
   /*
-   * Runs PBKDF2 in short steps so the page stays alive. Calls done(keys).
-   * keys.seal encrypts; keys.nonce derives each nonce from the data it protects. A
+   * Runs PBKDF2 and calls done(master key). The browser's own version gives the same result
+   * as ours, and is hundreds of times faster where scripts are not compiled for safety.
+   * Ours runs in short steps so the page stays alive.
+   */
+  function stretch(password, salt, iterations, progress, done) {
+    function ourselves() {
+      var work = new SQ.Pbkdf2(password, salt, iterations);
+      (function next() {
+        if (work.step(20000)) {
+          done(work.key());
+          return;
+        }
+        progress(1 - work.left / iterations);
+        soon(next);
+      })();
+    }
+    var subtle = root.crypto && root.crypto.subtle;
+    progress(0);
+    if (!subtle) {
+      ourselves();
+      return;
+    }
+    subtle.importKey('raw', password, { name: 'PBKDF2' }, false, ['deriveBits']).then(function (key) {
+      return subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: iterations }, key, 256);
+    }).then(function (bits) { done(new Uint8Array(bits)); }, ourselves);
+  }
+
+  /*
+   * Turns a password into keys and calls done(keys).
+   * keys.box encrypts; keys.nonce derives each nonce from the data it protects. A
    * nonce can then only repeat for identical data, even when a salt is used again.
    */
   function deriveKeys(password, salt, iterations, progress, done) {
     if (password.normalize) password = password.normalize('NFC');
-    var work = new SQ.Pbkdf2(SQ.utf8Encode(password), salt, iterations);
-    (function next() {
-      if (!work.step(20000)) {
-        progress(1 - work.left / iterations);
-        soon(next);
-        return;
-      }
-      var master = work.key();
+    stretch(SQ.utf8Encode(password), salt, iterations, progress, function (master) {
       done({
         box: new SQ.Aes256Gcm(SQ.hmac(master, [SQ.utf8Encode('SQ2 encrypt')])),
         nonce: SQ.hmac(master, [SQ.utf8Encode('SQ2 nonce')])
       });
-    })();
+    });
   }
 
   // ---- Records ----

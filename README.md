@@ -11,6 +11,7 @@ It works with any kind of file: documents, pictures, videos, ZIP files, programs
 - [The idea](#the-idea)
 - [What you need](#what-you-need)
 - [Step by step](#step-by-step)
+- [The app for phones and tablets](#the-app-for-phones-and-tablets)
 - [When codes are missing](#when-codes-are-missing)
 - [How long it takes](#how-long-it-takes)
 - [Questions and answers](#questions-and-answers)
@@ -32,9 +33,11 @@ This tool does the same with files. A QR code is a pattern of small black and wh
 | In front of its screen | A phone that films. A webcam or a screen recorder works too. |
 | Your own computer | A web browser and the file `qr-reader.html`. This page turns the film back into your file. |
 
-There is nothing to install, and neither page needs the internet. To get them, press the green **Code** button at the top of this page, then **Download ZIP**, and unpack it. The two pages are all you need from it.
+There is nothing to install, and neither page needs the internet. They are made for Windows, macOS and Linux alike. To get them, press the green **Code** button at the top of this page, then **Download ZIP**, and unpack it. The two pages are all you need from it.
 
 `qr-maker.html` has to be brought to the isolated computer once, in the way files normally get there.
+
+Or let the phone do more than film: with [the app](#the-app-for-phones-and-tablets), it reads the codes itself and saves the file. Then you need neither a film nor a second computer.
 
 > [!IMPORTANT]
 > Only move files that you are allowed to take off that computer.
@@ -95,7 +98,7 @@ Without a password, treat the film like the file itself, and delete it when you 
 
 ### Without a film: use a camera directly
 
-If your own computer has a camera that can see the other screen, you do not need to film. Press **Start camera** in the reader. The frame around the picture tells you how it is going:
+If your own computer has a camera that can see the other screen, you do not need to film. Press **Start camera** in the reader. [The app](#the-app-for-phones-and-tablets) does the same on a phone. The frame around the picture tells you how it is going:
 
 | Black | Yellow | Green |
 |---|---|---|
@@ -105,6 +108,50 @@ If your own computer has a camera that can see the other screen, you do not need
 Each time a screen is done, the green frame flashes and you hear a beep. Then press **Next** on the isolated computer. You can also press **Play** there and let it run.
 
 ![Animation of the QR reader with a camera: yellow while a lamp hides some codes, then a green flash for every screen that was read](docs/live-camera.gif)
+
+## The app for phones and tablets
+
+The QR reader is also an app. The phone then reads the codes while you point it at the screen, tells you at once if one is missing, and saves the file.
+
+![The app on a phone in three steps: press Start camera, hold the phone sideways while it flashes green for every screen it has read, and save the file when it says Complete](docs/app.png)
+
+On the isolated computer, everything stays [as described above](#1-show-the-codes-on-the-isolated-computer): make the codes and press **Full screen**. Then press **Start camera** in the app, point the phone at the screen, and press **Play** on the isolated computer. When the app says that all codes are in, press **Stop** and save the file.
+
+Films and screenshots can be opened in the app as well.
+
+### Android
+
+You need Android 7 or newer.
+
+1. On the phone, open [qr-reader.apk](android/qr-reader.apk) and download it. You can also copy it there from a computer. It is in the folder `android`.
+2. Tap the downloaded file. Android asks whether you want to allow apps from this source. Allow it, and press **Install**.
+3. Google Play Protect may warn you, because it has never seen this app. Press **More details**, then **Install anyway**.
+
+The app asks for the camera and nothing else. It does not have the permission to use the internet, so Android itself makes sure that nothing leaves the phone.
+
+From 2027, Google wants phones to ask for one more step before they accept apps like this one: a restart and a wait of 24 hours, once per phone. [Google explains it here.](https://developer.android.com/developer-verification/guides/faq)
+
+### iPhone and iPad
+
+Apple does not let you install an app by tapping a file. There are two other ways.
+
+**As a web app.** This needs no Mac, but somebody has to put the folder `web-app` on a web server with https, for example on GitHub Pages. Then, on the iPhone:
+
+1. Open the address in Safari.
+2. Press the share button, then **Add to Home Screen**.
+3. Start it from the home screen once while you are online. After that it also works without the internet.
+
+**As a real app.** This needs a Mac with Xcode, which is free in the App Store:
+
+1. Open the folder `ios/QR reader.swiftpm` with a double click.
+2. Connect the iPhone or iPad with a cable, and choose it at the top of the window.
+3. Under **Signing & Capabilities**, choose your own name as the team. A normal Apple Account is enough.
+4. Press the ▶ button. The first time, the iPhone wants you to turn on **Developer Mode** (Settings, Privacy & Security) and to trust yourself as the developer (Settings, General, VPN & Device Management).
+
+With a normal account, the app works for 7 days and then has to be installed again in the same way. With a paid developer account it works for a year. On an iPad, Apple's app Swift Playground can also open the folder, without a Mac.
+
+> [!NOTE]
+> The Android app was tested on virtual phones, and the iPhone app only as a program on a Mac. See [what has been tested](#what-has-been-tested).
 
 ## When codes are missing
 
@@ -150,7 +197,7 @@ Gigabytes are possible, but plan for hours. Film in several parts, or use a came
 No. The camera only looks at its screen.
 
 **Is my file sent over the internet?**
-No. Everything happens on your two computers. Both pages even tell the browser to refuse any connection.
+No. Everything happens on your own devices. Both pages even tell the browser to refuse any connection.
 
 **Can someone else read my film?**
 With a password, only if they know it, so choose a long one, such as several unrelated words. Without a password, yes.
@@ -159,7 +206,13 @@ With a password, only if they know it, so choose a long one, such as several unr
 Look at the [pictures on filming](#2-film-the-screen) again: hold the phone sideways, let the screen fill the picture, and avoid lamps. A stand and filming in 4K help a lot. If it is still not enough, choose fewer screens per second, or press **Bigger codes** in the settings. Bigger codes get new numbers, so the reader then starts over.
 
 **The reader cannot open my film.**
-Try Chrome or Edge. On an iPhone, choose Settings, Camera, Formats, **Most Compatible**, and film again.
+Many phones film in a format called HEVC, which some browsers cannot play. Try Chrome or Edge. On Windows, it also depends on the graphics card. If that does not help, or if you use Linux, film again in H.264: on an iPhone choose Settings, Camera, Formats, **Most Compatible**. On other phones, turn off HEVC in the settings of the camera app.
+
+**Is there anything special about Linux?**
+Two things. The Firefox and Chromium that come with Ubuntu can only open files inside your home folder, so put the pages there. And Firefox needs the package `ffmpeg` to open films from a phone.
+
+**Does the isolated computer need a modern browser?**
+No. The QR maker works in browsers from 2017 on, and even in Internet Explorer 11, which older Windows servers still have. If that one asks, choose **Allow blocked content**. Only the reader needs a current browser.
 
 **I closed the QR maker before everything was read.**
 Open it again and choose **Continue an earlier transfer**. Pick the same file, enter the same password, and type in the resume code. The reader shows it under "The QR maker was closed?".
@@ -167,11 +220,11 @@ Open it again and choose **Continue an earlier transfer**. Pick the same file, e
 **I closed the reader.**
 Open it again in the same browser. Everything it has read is still there, until you press **Remove**.
 
-**Can the phone do all of it, without a computer?**
-Not simply by opening the page, because phones only allow the camera on pages from an https server. Filming, and opening the film on a computer, always works.
+**Can the phone do all of it, without a second computer?**
+Yes, with [the app](#the-app-for-phones-and-tablets). Simply opening `qr-reader.html` on the phone is not enough, because phones only allow the camera on pages from an https server.
 
 **Are the pictures on this page real?**
-The two pages in them are real, and so are the codes. The rooms, phones and lamps around them are drawn.
+The two pages and the app in them are real, and so are the codes. The rooms, phones and lamps around them are drawn.
 
 ## For technical readers
 
@@ -179,14 +232,14 @@ The two pages in them are real, and so are the codes. The rooms, phones and lamp
 
 - With a password, the content, name and size of the file are encrypted with AES-256-GCM. The key comes from the password through PBKDF2-HMAC-SHA-256 with 600,000 rounds and a random salt. The number of codes still gives away roughly how large the file is.
 - Every code has a checksum, every block of the file is checked again, and in the end the SHA-256 of the whole file must match. A file is only offered for saving if all of it is correct.
-- Both pages carry a policy that makes the browser refuse any network connection from them.
+- Both pages carry a policy that makes the browser refuse any network connection from them. The Android app lacks the permission to use the internet as well, and the iPhone app opens nothing but the page built into it. The web app may only fetch its own files from the server it came from.
 - The reader keeps received data in the browser's storage on your device until you press **Remove**. It stays encrypted there if a password was used.
-- The encryption is implemented in this repository, because browsers offer theirs only to pages they consider secure, which an application on an isolated network often is not. The tests compare it with OpenSSL. It has not been audited by anyone else.
+- The encryption is implemented in this repository, because browsers offer theirs only to pages they consider secure, which an application on an isolated network often is not. Only the step from the password to the key is left to the browser if it offers that. The key is the same either way, but the browser is faster. The tests compare all of it with OpenSSL. It has not been audited by anyone else.
 
 ### What the reader accepts
 
 - **Videos.** MP4 and MOV from phones and screen recorders are decoded directly, which is faster than playing them. Other videos are played, if the browser can. Record at full size, not scaled down. Screen recordings from about 6 Mbit/s upwards were read completely in tests.
-- **Live camera.** Browsers allow this for pages opened from a file or over https.
+- **Live camera.** Browsers allow this for pages opened from a file or over https. If a camera stops sending pictures, the reader starts it again by itself.
 - **A window on the same computer,** such as a remote desktop, with **Watch a window**.
 - **Photos and screenshots,** dropped, opened or pasted. HEIC photos only open in Safari.
 - **Text from another scanner app.** The codes contain plain text, one line each. Paste the lines, or open a TXT or CSV file.
@@ -214,23 +267,39 @@ Both pages are written in JavaScript, HTML and CSS. They use no packages, no ser
 2. The result is cut into equal chunks, one per code. Every 128 chunks form a group, and each group gets spare codes (a Reed-Solomon erasure code). Any 128 codes of a group are enough to rebuild it.
 3. The codes of 16 groups take turns, so losing a moment of video costs each group only a few codes.
 4. Each code is a line of text with its number, the total, its place on the screen, the transfer it belongs to, the data in Base41, and a CRC-32. `src/transport.js` describes the format.
+5. In every pass, a code appears at another place on the screen. So if a lamp hides one corner, the codes that were behind it in the first pass can be read in the second.
 
 | Part | Files in `src/` |
 |---|---|
 | Both pages | `bytes.js`, `crypto.js`, `deflate.js`, `gf256.js`, `transport.js`, `container.js`, `transfer.js`, `qr-common.js` |
 | QR maker | `qr-encode.js`, `maker.js`, `maker.css`, `maker.html` |
 | QR reader | `mp4.js`, `pictures.js`, `qr-decode.js`, `readers.js`, `incoming.js`, `store.js`, `unseal.js`, `reader.js`, `reader.css`, `reader.html` |
+| Web app | `web-app.js`, which keeps it on the device |
 
 After a change, `node build.js` puts the two pages together again, and `node --test test/` runs the tests. Both only need Node.js itself.
 
+The apps are thin shells around `qr-reader.html`. They let the page use the camera and save files, and use no libraries either:
+
+| Folder | What is in it | After a change of the page |
+|---|---|---|
+| `android/` | One class in Java, and the finished `qr-reader.apk` | `android/build.sh`, with a JDK and Google's Android SDK |
+| `ios/` | One file in Swift, and the page as `Page.swift` | `node build.js`, then install it again with Xcode |
+| `web-app/` | The page with an icon, ready for a web server | `node build.js`, then upload the folder again |
+
+Android accepts a new version of an app only if it is signed with the same key as the old one. That key is not in this repository. `build.sh` makes a new one if it finds none, and then the old app has to be removed from the phone first, along with everything it has read.
+
 ### What has been tested
 
-- Complete transfers in Chrome from the QR maker's screen to the saved file, by screenshots, screen recordings and a simulated camera, with and without a password.
-- Simulated phone videos in H.264 and HEVC, up to 4K, with blur, noise, shaking and frames caught halfway through a change.
+- Complete transfers from the QR maker's screen to the saved file, by screenshots, screen recordings and a simulated camera, with and without a password: in Chrome and Firefox, on a Mac with an Apple processor, and on Linux and Windows 11 with an x86 processor. On Windows in Edge as well.
+- Simulated phone videos in H.264 and HEVC, up to 4K, with blur, noise, shaking, a lamp in front of some codes, and frames caught halfway through a change. Also films made by the encoder of Windows, and films that are damaged.
+- Screens that are scaled from 67% to 300%, as laptops often are.
 - The reader and the QR maker in WebKit, the engine of Safari.
+- Older browsers: the QR maker in the engine of Internet Explorer 11 and in Chromium 60 from 2017, and the reader in Chromium 70 from 2018.
+- The Android app on virtual phones: with Android 16 and a film in place of the camera, and with Android 11 by opening a film and pictures.
+- The iPhone app as a program on a Mac, without the camera: opening films, saving, and files of 400 MB.
 - Files up to 1.2 GB through the reader's storage and checks. Their codes were handed over as text rather than filmed.
 
-Not tried yet: a real phone in front of a real screen, Firefox, the camera in Safari, and processors other than an Apple M2. The QR maker avoids newer browser features so that it should also run in old browsers, and works in Chrome with those features removed.
+Not tried yet: a real phone in front of a real screen, the camera in Safari, and a real iPhone or iPad.
 
 ### The earlier version
 

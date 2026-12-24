@@ -3,6 +3,7 @@
    into another page. */
 .qrm, .qrm * { box-sizing: border-box; }
 .qrm {
+  color-scheme: only light; /* some browsers darken pages by themselves, but codes need white around them */
   color: #000; background: #fff; min-height: 100vh; padding: 40px 6vw 60px;
   font: 17px/1.5 "Segoe UI", "Helvetica Neue", "Noto Sans", Arial, sans-serif;
 }
@@ -36,6 +37,7 @@
   font: inherit; color: #000; background: #fff; border: 2px solid #000; border-radius: 0; padding: 8px 10px; height: 46px;
 }
 .qrm-password { display: flex; }
+.qrm input:-ms-input-placeholder { color: #757575; } /* Internet Explorer shows examples like real input */
 .qrm-password input { flex: 1 1 auto; min-width: 0; }
 .qrm-password button { margin-left: 8px; }
 
@@ -54,12 +56,13 @@
 .qrm button:focus, .qrm input:focus, .qrm select:focus, .qrm-drop.qrm-focus { outline: 4px solid #ffb81c; outline-offset: 2px; }
 .qrm button:focus:not(:focus-visible) { outline: 0; }
 
-.qrm-progress { height: 14px; background: #dbe3ef; margin: 0 0 10px; }
+.qrm-progress { height: 14px; background: #dbe3ef; margin: 0 0 10px; forced-color-adjust: none; }
 .qrm-progress i { display: block; height: 100%; width: 0; background: #0b3b84; }
 .qrm-error { border-left: 8px solid #e4002b; padding: 6px 0 6px 14px; margin: 0 0 20px; }
 
-/* The screen that gets filmed. Pure white all around, nothing moving but the codes. */
-.qrm-stage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; background: #fff; }
+/* The screen that gets filmed. Pure white all around, also with a contrast theme of Windows,
+   and nothing moving but the codes. */
+.qrm-stage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; color: #000; background: #fff; forced-color-adjust: none; }
 .qrm-stage canvas { position: absolute; }
 .qrm-bar { position: absolute; left: 0; right: 0; bottom: 0; min-height: 64px; padding: 7px 16px; display: flex; flex-wrap: wrap; align-items: center; background: #fff; }
 .qrm .qrm-bar > * { margin: 2px 10px 2px 0; }

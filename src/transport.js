@@ -171,12 +171,13 @@
 
   // Finds codes in text from another scanner app, whatever it put between them.
   function parseFrames(text) {
-    var out = [], pieces = text.split(PREFIX), rest = /[^0-9A-Z$*\-.\/:][\s\S]*$/;
+    // Looks for more than the prefix, because a transfer id may end in "SQ2" as well.
+    var out = [], pieces = text.split(/SQ2:(?=[\d\s]+\/[\d\s]+:)/);
     for (var i = 1; i < pieces.length; i++) {
-      // A code ends at the first character that cannot be part of one, unless the app
-      // wrapped long lines.
-      var f = parseFrame(PREFIX + pieces[i].replace(rest, '')) ||
-              parseFrame(PREFIX + pieces[i].replace(/\s+/g, '').replace(rest, ''));
+      // A code ends at the first character that cannot be part of one.
+      var words = pieces[i].slice(0, 9999).replace(/[^0-9A-Z$*\-.\/:\s][\s\S]*$/, '').split(/\s+/);
+      // Mostly it is the first word. But some apps wrap long lines, and some add the time.
+      for (var n = 0, code = PREFIX, f = null; !f && n < words.length; n++) f = parseFrame(code += words[n]);
       if (f) out.push(f);
     }
     return out;

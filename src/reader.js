@@ -19,7 +19,7 @@
           <div class="qrr-flash" data-id="flash"></div>
           <div class="qrr-invite" data-id="invite">
             <h1>Turn QR codes back into a file</h1>
-            <p>Point a camera at the QR maker's screen, or drop a recording of it here. Videos, photos and screenshots all work.
+            <p>Point a camera at the QR maker's screen, or <span class="qrr-mouse">drop a recording of it here</span><span class="qrr-touch">open a recording of it</span>. Videos, photos and screenshots all work.
               Everything stays on this device.</p>
             <div class="qrr-row">
               <button type="button" class="qrr-main" data-id="camera">Start camera</button>
@@ -85,6 +85,44 @@
     return (bytes < 10 ? bytes.toFixed(1) : Math.round(bytes)) + ' ' + units[i];
   }
 
+  // Most systems cannot store names of more than 255 bytes, and browsers add a few while saving.
+  function shortName(name) {
+    const [ending] = /\.[^.]{1,15}$/.exec(name) || [''], letters = [...name.slice(0, name.length - ending.length)].slice(0, 200);
+    while (SQ.utf8Encode(letters.join('') + ending).length > 200) letters.pop();
+    return letters.join('') + ending;
+  }
+
+  // Programs on Windows, for example PowerShell, may save text as UTF-16. It starts with a mark of two bytes.
+  async function readText(file) {
+    const bytes = new Uint8Array(await new Response(file).arrayBuffer()), mark = bytes[0] << 8 | bytes[1];
+    return new TextDecoder(mark === 0xfffe ? 'utf-16le' : mark === 0xfeff ? 'utf-16be' : 'utf-8').decode(bytes);
+  }
+
+  // Gives a finished file to the browser. Resolves to false if it was not saved after all.
+  // The apps for phones put their own way here, because only browsers have downloads.
+  SQ.saveFile = async (file, name) => {
+    // On the home screen of an iPhone there are no downloads either, but there is a share sheet.
+    if (navigator.standalone && navigator.canShare) {
+      const files = [new File([file], name, { type: file.type })];
+      try {
+        if (navigator.canShare({ files })) {
+          await navigator.share({ files });
+          return true;
+        }
+      } catch (error) {
+        if (error.name === 'AbortError') return false;
+      }
+    }
+    const link = document.createElement('a'), url = URL.createObjectURL(file);
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return true;
+  };
+
+  let saving = null; // the file being saved. The apps can only deal with one at a time.
+
   function build(element, markup) {
     element.innerHTML = markup;
     const ui = {};
@@ -135,7 +173,8 @@
     get name() {
       if (!this.about) return this.locked ? 'Encrypted file' : 'Incoming file';
       // Only a plain file name, whatever the other side made of it.
-      return this.about.name.replace(/[\0-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, '').split(/[\\/]/).pop() || 'file';
+      const name = this.about.name.replace(/[\0-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, '').split(/[\\/]/).pop();
+      return /[^.\s]/.test(name) ? shortName(name) : 'file';
     }
 
     // Shows how things stand, and does the next step if everything for it is there.
@@ -215,13 +254,16 @@
       this.file = new Blob([...large, ...small], { type: 'application/octet-stream' });
     }
 
-    save() {
-      const link = document.createElement('a'), url = URL.createObjectURL(this.file);
-      link.href = url;
-      link.download = this.name;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      this.saved = true;
+    async save() {
+      const button = this.ui.save;
+      button.disabled = true;
+      button.textContent = 'Saving';
+      while (saving) await saving;
+      saving = SQ.saveFile(this.file, this.name).catch(error => console.error(error));
+      if (await saving) this.saved = true;
+      saving = null;
+      button.textContent = 'Save file';
+      button.disabled = false;
     }
 
     // One tile for every code, with its number if there is room. If there are very many,
@@ -279,7 +321,11 @@
     const page = document.createElement('div');
     page.className = 'qrr';
     const ui = build(page, PAGE);
-    element.replaceChildren(page);
+    // Either will do, because some phones with a pen claim to have one of the two.
+    const onPhone = root.matchMedia('(pointer: coarse), (pointer: fine) and (hover: none)').matches; // the second one means a pen
+    page.classList.toggle('qrr-phone', onPhone);
+    element.textContent = '';
+    element.appendChild(page);
 
     const readers = new SQ.Readers(Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 2) - 1)));
     const cards = new Map(); // transfer key -> card
@@ -311,6 +357,7 @@
       const card = new Card(incoming, store, () => {
         cards.delete(incoming.key);
         ignored.add(incoming.key); // its codes may still be in view
+        familiar = new SQ.Familiar();
         store.remove(incoming.key);
         card.element.remove();
         ui.empty.hidden = cards.size > 0;
@@ -339,6 +386,9 @@
       }
       return touched;
     }
+
+    // Whether nothing more is needed for any of these files.
+    const complete = cards => [...cards].every(card => card.incoming.complete);
 
     // Large files take a long time to film, so warn at the start if they will not fit.
     async function checkRoom(size) {
@@ -373,10 +423,12 @@
     const context = ui.picture.getContext('2d');
     let shown = null; // the item on display
     let spot = null; // where on the canvas it is
+    let shape = 0;
 
     function draw(item, width, height) {
       const ratio = root.devicePixelRatio || 1, w = Math.round(ui.picture.clientWidth * ratio), h = Math.round(ui.picture.clientHeight * ratio);
       if (ui.picture.width !== w || ui.picture.height !== h) Object.assign(ui.picture, { width: w, height: h });
+      if (shape !== width / height) ui.view.style.setProperty('--shape', shape = width / height);
       const scale = Math.min(w / width, h / height);
       spot = { x: (w - width * scale) / 2, y: (h - height * scale) / 2, width: width * scale, height: height * scale, line: 4 * ratio };
       context.clearRect(0, 0, w, h);
@@ -384,16 +436,21 @@
       shown = item;
     }
 
+    // Made of thin rectangles, because stroke() wipes out the rest of the picture on some
+    // versions of Android.
     function outline(codes, { width, height }) {
-      context.lineWidth = spot.line;
-      context.lineJoin = 'round';
+      const { line } = spot;
       for (const { corners, frame } of codes) {
-        context.strokeStyle = frame ? GREEN : AMBER;
-        context.beginPath();
-        for (const [x, y] of corners) context.lineTo(spot.x + x / width * spot.width, spot.y + y / height * spot.height);
-        context.closePath();
-        context.stroke();
+        context.fillStyle = frame ? GREEN : AMBER;
+        const points = corners.map(([x, y]) => [spot.x + x / width * spot.width, spot.y + y / height * spot.height]);
+        points.forEach(([x, y], i) => {
+          const [toX, toY] = points[(i + 1) % points.length], length = Math.hypot(toX - x, toY - y) || 1;
+          const across = (toX - x) / length, down = (toY - y) / length;
+          context.setTransform(across, down, -down, across, x, y);
+          context.fillRect(-line / 2, -line / 2, length + line, line);
+        });
       }
+      context.setTransform(1, 0, 0, 1, 0, 0);
     }
 
     function viewing(on) {
@@ -402,17 +459,25 @@
       ui.stop.hidden = ui['sound-label'].hidden = !live;
       ui['cameras-label'].hidden = !live || ui.cameras.options.length < 2;
       ui.view.classList.toggle('qrr-on', on);
+      page.classList.toggle('qrr-watching', on);
       if (!on) light('');
     }
 
     const light = state => { ui.view.dataset.light = state; };
 
     let audio = null;
-    function beep(pitch, seconds) {
-      if (!ui.sound.checked) return;
+    // Safari only allows sound that was turned on while the user pressed something.
+    function allowSound() {
       try {
         audio = audio || new AudioContext();
         audio.resume();
+      } catch { /* silence will do */ }
+    }
+
+    function beep(pitch, seconds) {
+      if (!ui.sound.checked) return;
+      allowSound();
+      try {
         const tone = audio.createOscillator(), volume = audio.createGain(), now = audio.currentTime;
         tone.frequency.value = pitch;
         volume.gain.setValueAtTime(0.15, now);
@@ -425,42 +490,54 @@
 
     // ---- Live: a camera, or a window on this computer ----
 
-    let live = null; // { stream, video }
+    let live = null; // { stream, video, isCamera, silentSince }
+    let turn = 0; // goes up with every start and stop, so that whatever comes too late is noticed
+    let familiar = null; // the last screen that was read completely, which needs no second look
 
-    async function start(getStream) {
-      await ready;
-      stop();
+    async function start(getStream, isCamera) {
+      const mine = ++turn;
+      say(isCamera ? 'Waiting for the camera' : ''); // the browser may ask first, and some cameras take seconds
+      release();
       trouble('');
-      ignored = new Set();
-      let session = null;
       try {
-        const stream = await getStream(), video = document.createElement('video');
-        stop(); // the button may have been pressed twice
-        session = live = { stream, video };
+        const stream = await getStream(), video = document.createElement('video'); // at once, or browsers refuse to share a window
+        await ready;
+        if (mine !== turn) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
+        const session = live = { stream, video, isCamera, silentSince: performance.now() + 6000 }; // some cameras need a while at first
+        if (rest()) return;
         stream.getVideoTracks()[0].onended = () => { if (live === session) stop(); };
         video.muted = true;
         video.playsInline = true;
         video.srcObject = stream;
         await video.play();
-        if (live !== session) return;
+        if (mine !== turn) return;
         viewing(true);
         say('Looking for QR codes');
         await watch(session);
       } catch (error) {
-        if (live !== session) return;
+        if (mine !== turn) return;
         stop();
         trouble({
-          NotAllowedError: 'The browser is not allowed to use the camera or window. Allow it in the browser and in the system settings, then try again.',
+          NotAllowedError: 'The camera or window may not be used. Allow it in the browser or in the settings of this device, then try again.',
           NotFoundError: 'There is no camera on this device.',
-          NotReadableError: 'Another program is using the camera. Close it, then try again.'
-        }[error.name] || 'This did not start: ' + error.message);
+          OverconstrainedError: 'This camera is no longer there. Start again to use another one.',
+          NotReadableError: 'Another program or app is using the camera. Close it, then try again.'
+        }[error.name] || (/^This browser/.test(error.message) ? '' : 'This did not start: ') + error.message);
       }
     }
 
-    function stop() {
-      if (!live) return;
-      live.stream.getTracks().forEach(track => track.stop());
+    function release() {
+      if (live) live.stream.getTracks().forEach(track => track.stop());
       live = null;
+    }
+
+    function stop() {
+      turn++;
+      restarts = 0;
+      release();
       viewing(working);
       say('');
     }
@@ -472,14 +549,33 @@
         const stream = await navigator.mediaDevices.getUserMedia({ video }), [track] = stream.getVideoTracks();
         track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
         const cameras = (await navigator.mediaDevices.enumerateDevices()).filter(device => device.kind === 'videoinput');
-        ui.cameras.replaceChildren(...cameras.map((camera, i) => new Option(camera.label || 'Camera ' + (i + 1), camera.deviceId)));
+        ui.cameras.textContent = '';
+        cameras.forEach((camera, i) => ui.cameras.add(new Option(camera.label || 'Camera ' + (i + 1), camera.deviceId)));
         ui.cameras.value = track.getSettings().deviceId;
         return stream;
-      });
+      }, true);
     }
 
+    // On a busy computer a camera may fall silent while the browser still says that it is
+    // running. Starting it again helps. This is only for cameras, because a window sends no
+    // pictures either for as long as nothing in it changes.
+    let restarts = 0; // in a row, without any picture in between
+    setInterval(() => {
+      if (!live || !live.isCamera) return;
+      if (document.hidden && !SQ.readsHidden) live.silentSince = performance.now();
+      const silent = performance.now() - live.silentSince;
+      if (silent < 2000) return;
+      light(''); // what it said last may no longer be true
+      say('Waiting for the camera');
+      if (silent < 4000) return;
+      if (restarts < 3) startCamera(ui.cameras.value);
+      else trouble('The camera sends no pictures. Close other programs or apps, then start it again.');
+      restarts++;
+    }, 1000);
+
     async function watch(session) {
-      const { stream, video } = session, screen = new SQ.ScreenWatch(), familiar = new SQ.Familiar();
+      const { stream, video } = session, screen = new SQ.ScreenWatch();
+      familiar = new SQ.Familiar();
       let newest = -1; // the order number of the latest picture that was read
       let inView = null; // what was found in it: { codes, picture, at }
       let last = '', wholeAt = -1e9, running = false; // about the last screen that was read completely
@@ -493,7 +589,10 @@
         inView = { codes, picture, at: now };
         screen.see(frames);
 
-        if (frames.length && screen.whole) {
+        if (frames.length && !touched.size) {
+          light('');
+          say('You removed this file. To receive it after all, stop and start again.');
+        } else if (frames.length && screen.whole) {
           if (last !== screen.screen) { // a new screen, completely read
             running = now - wholeAt < 900; // the maker is playing rather than being stepped through
             last = screen.screen;
@@ -504,7 +603,7 @@
           const which = numbers.length === 1 ? `Code ${end}` : `Codes ${numbers[0]} to ${end}`;
           const show = () => {
             light('read');
-            say([...touched].every(card => card.incoming.complete) ? 'All codes are in. You can stop.' : running ? `Reading along: ${which.toLowerCase()}` : `${which} read. Show the next.`);
+            say(complete(touched) ? 'All codes are in. You can stop.' : running ? `Reading along: ${which.toLowerCase()}` : `${which} read. Show the next.`);
           };
           show();
           if (SQ.wholeScreen(codes)) {
@@ -514,6 +613,9 @@
               show();
             };
           }
+        } else if (frames.length && complete(touched)) { // what is missing on this screen is not needed
+          light('read');
+          say('All codes are in. You can stop.');
         } else if (!(running && now - wholeAt < 900)) { // no flicker while the maker is playing
           light(codes.length ? 'part' : '');
           say(frames.length ? `${screen.codes.size} of ${screen.places} codes on this screen read. Hold still.`
@@ -536,20 +638,38 @@
       let order = 0, free = null;
       for await (const picture of SQ.livePictures(stream, video)) {
         if (live !== session) return;
+        session.silentSince = Infinity;
+        if (restarts > 3) trouble(''); // it was said to send nothing
+        restarts = 0;
         if (familiar.knows(picture)) {
           known();
-          continue;
+        } else {
+          const number = order++, reading = readers.read(picture).then(codes => found(codes, picture, number));
+          // With every worker busy, wait for one instead of piling up pictures.
+          free = free ? Promise.race([free, reading]) : reading;
+          if (!readers.idle.length) await free;
+          if (readers.idle.length) free = null;
         }
-        const number = order++, reading = readers.read(picture).then(codes => found(codes, picture, number));
-        // With every worker busy, wait for one instead of piling up pictures.
-        free = free ? Promise.race([free, reading]) : reading;
-        if (!readers.idle.length) await free;
-        if (readers.idle.length) free = null;
+        session.silentSince = performance.now(); // from here on it waits for the camera
       }
     }
 
-    if (!SQ.readsHidden) document.addEventListener('visibilitychange', () => {
-      if (live && document.hidden) trouble('This browser only looks at the camera while this page is visible. Codes shown in the meantime were missed.');
+    // A phone that shows another app does not point at the codes either, so its camera is
+    // turned off meanwhile. A computer goes on, because there another window may be in front.
+    let paused = false;
+    function rest() {
+      if (!onPhone || !document.hidden || !live) return false;
+      paused = true;
+      stop();
+      return true;
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && paused) {
+        paused = false;
+        startCamera(ui.cameras.value);
+      } else if (!rest() && document.hidden && live && !SQ.readsHidden) {
+        trouble('This browser only looks at the camera while this page is visible. Codes shown in the meantime were missed.');
+      }
     });
 
     // Never more than two flashes a second, for the sake of people with epilepsy.
@@ -578,10 +698,9 @@
     const queue = [];
     let working = false;
 
-    async function openFiles(files) {
-      await ready;
+    async function openFiles(files, note) {
       ignored = new Set();
-      trouble('');
+      trouble(note);
       for (const file of files) {
         const row = document.createElement('li'), name = document.createElement('span'), status = document.createElement('span');
         name.textContent = file.name || 'Pasted picture';
@@ -590,6 +709,7 @@
         ui.list.append(row);
         queue.push({ file, status, row, numbers: new Set(), cards: new Set(), unclear: 0, foreign: 0 });
       }
+      await ready;
       if (working) return;
       working = true;
       while (queue.length) {
@@ -624,7 +744,7 @@
     async function readFile(job) {
       const { file, status } = job, name = file.name || '';
       if (/^text\//.test(file.type) || /\.(txt|csv|tsv)$/i.test(name)) {
-        took(job, SQ.parseFrames(await file.text()).map(frame => ({ frame })));
+        took(job, SQ.parseFrames(await readText(file)).map(frame => ({ frame })));
         finish(job);
         return;
       }
@@ -664,7 +784,7 @@
           if (!live && performance.now() - drawnAt > 120) {
             drawnAt = performance.now();
             draw(item, item.picture.width, item.picture.height);
-            const all = job.cards.size && [...job.cards].every(card => card.incoming.complete);
+            const all = job.cards.size && complete(job.cards);
             say((all ? 'All codes are in. Still reading ' : 'Reading ') + name + (item.time === null ? '' : ', ' + part));
           }
           status.textContent = `${part}, ${count(job.numbers.size, 'code')} read`;
@@ -680,17 +800,25 @@
 
     // ---- Buttons ----
 
-    ui.camera.onclick = () => startCamera();
+    ui.camera.onclick = () => {
+      allowSound();
+      ignored = new Set();
+      startCamera();
+    };
     ui.cameras.onchange = () => startCamera(ui.cameras.value);
-    ui.window.hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
-    ui.window.onclick = () => start(async () => {
-      ui.cameras.replaceChildren();
-      return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 } });
-    });
+    ui.window.hidden = onPhone || !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+    ui.window.onclick = () => {
+      allowSound();
+      ignored = new Set();
+      start(async () => {
+        ui.cameras.textContent = '';
+        return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 } });
+      });
+    };
     ui.stop.onclick = stop;
     ui.open.onclick = ui.more.onclick = () => ui.files.click();
     ui.files.onchange = () => {
-      openFiles([...ui.files.files]);
+      openFiles([...ui.files.files], '');
       ui.files.value = ''; // so the same file can be chosen again
     };
     page.ondragover = event => {
@@ -701,7 +829,9 @@
     page.ondrop = event => {
       event.preventDefault();
       ui.view.classList.remove('qrr-over');
-      if (event.dataTransfer.files.length) openFiles([...event.dataTransfer.files]);
+      const isFolder = [...event.dataTransfer.items].filter(item => item.kind === 'file').map(item => (item.webkitGetAsEntry() || {}).isDirectory);
+      const files = [...event.dataTransfer.files].filter((file, i) => !isFolder[i]);
+      openFiles(files, isFolder.includes(true) ? 'Folders cannot be opened. Drop the files inside instead.' : '');
     };
     async function useText(text) {
       await ready;
@@ -715,7 +845,7 @@
     document.addEventListener('paste', event => {
       if (/^(INPUT|TEXTAREA)$/.test(event.target.tagName)) return;
       const files = [...event.clipboardData.files], text = event.clipboardData.getData('text');
-      if (files.length) openFiles(files);
+      if (files.length) openFiles(files, '');
       else if (text) useText(text);
     });
     addEventListener('beforeunload', event => {

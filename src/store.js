@@ -61,10 +61,13 @@
         db.createObjectStore('groups'); // [transfer key, group] -> data of a complete group
         db.createObjectStore('parts'); // [transfer key, group, part] -> data of one code
       };
+      // On a slow and busy computer this may take a minute. Some versions of Safari never answer.
+      const tooLate = new Promise((resolve, reject) => setTimeout(reject, 120000, new Error('The database does not answer')));
       const store = new DiskStore();
-      store.db = await settled(request);
+      store.db = await Promise.race([settled(request), tooLate]);
       store.failed = failed;
       store.memory = new MemoryStore();
+      store.writing = new MemoryStore();
       return store;
     }
 
@@ -81,6 +84,7 @@
           transaction.oncomplete = resolve;
           transaction.onabort = () => fail(transaction.error);
           work(...names.map(name => transaction.objectStore(name)));
+          if (transaction.commit) transaction.commit(); // or it would be lost if the page is being closed
         } catch (error) { // the browser has closed the database
           fail(error);
         }
@@ -128,15 +132,20 @@
         for (const [group, parts] of list) for (const [part, data] of parts) store.put(data, [key, group, part]);
       }, () => this.memory.putParts(key, list));
     }
-    putGroup(key, group, bytes) {
-      return this.write(['groups', 'parts'], (groups, parts) => {
+    async putGroup(key, group, bytes) {
+      this.writing.putGroup(key, group, bytes);
+      await this.write(['groups', 'parts'], (groups, parts) => {
         groups.put(bytes, [key, group]);
         parts.delete(under(key, group));
       }, () => this.memory.putGroup(key, group, bytes));
+      this.writing.dropGroup(key, group);
     }
-    // Memory comes second in these two: it is where data ends up if writing it fails, and
-    // reading waits for everything that is still being written.
+    // Some disks take seconds to write, so a group can be had before that is done. Memory
+    // comes last in these two: it is where data ends up if writing it fails, and the
+    // database answers only after it has written everything from before the question.
     async getGroup(key, group) {
+      const early = await this.writing.getGroup(key, group);
+      if (early) return early;
       const [bytes] = await this.read('groups', store => [store.get([key, group])]);
       return bytes || this.memory.getGroup(key, group);
     }
@@ -148,6 +157,7 @@
     }
     dropGroup(key, group) {
       this.memory.dropGroup(key, group);
+      this.writing.dropGroup(key, group);
       return this.write(['groups', 'parts'], (groups, parts) => {
         groups.delete([key, group]);
         parts.delete(under(key, group));
@@ -155,6 +165,7 @@
     }
     remove(key) {
       this.memory.remove(key);
+      this.writing.remove(key);
       return this.write(['transfers', 'groups', 'parts'], (transfers, groups, parts) => {
         transfers.delete(key);
         groups.delete(under(key));

@@ -252,6 +252,38 @@ test('two pages that each read half of the codes make a whole', async () => {
   assert.ok((await contentOf(incoming)).equals(Buffer.from(data)));
 });
 
+test('every code has another place on the screen in the next pass, and no two share one', () => {
+  for (let columns = 1; columns <= 12; columns++) {
+    for (let rows = columns === 1 ? 2 : 1; rows <= 12; rows++) {
+      const all = pass => upTo(columns * rows).map(n => SQ.placeOnScreen(n - 1, 3, pass, columns, rows)), first = all(0), second = all(1);
+      assert.equal(new Set(first).size, first.length);
+      assert.ok(first.every((place, i) => place !== second[i]), `${columns} x ${rows}`);
+    }
+  }
+});
+
+test('part of the screen can stay unreadable, that only costs another pass or two', () => {
+  const areas = { spot: (x, y) => x === 1 && y === 0, row: (x, y) => y === 0, column: x => x === 0, corner: (x, y) => x < 2 && y < 2 };
+  for (const [columns, rows] of [[4, 2], [5, 3], [6, 3], [7, 3], [8, 4], [7, 5]]) {
+    for (const [name, covers] of Object.entries(areas)) {
+      for (const chunks of [100, 700, 2040, 5000]) {
+        const layout = SQ.Layout.forChunks(chunks, SQ.Layout.spareFor(chunks, 10)), places = columns * rows, seen = new Set();
+        const needed = Array.from({ length: layout.groups }, (_, g) => layout.size(g));
+        let passes = 0;
+        for (; needed.some(n => n > 0) && passes < 9; passes++) {
+          for (let i = 0; i < layout.total; i++) {
+            const place = SQ.placeOnScreen(i % places, Math.floor(i / places), passes, columns, rows);
+            if (seen.has(i) || covers(place % columns, Math.floor(place / columns))) continue;
+            seen.add(i);
+            needed[layout.locate(i + 1).group]--;
+          }
+        }
+        assert.ok(passes <= (name === 'spot' ? 2 : 3), `${name} of ${columns} x ${rows}, ${layout.total} codes: ${passes} passes`);
+      }
+    }
+  }
+});
+
 test('codes read by other scanner apps can be pasted, whatever is around them', async () => {
   const transfer = await open(random(9).bytes(3000), {}), all = await texts(transfer, upTo(transfer.total));
   const numbers = t => SQ.parseFrames(t).map(f => f.number);
@@ -259,6 +291,9 @@ test('codes read by other scanner apps can be pasted, whatever is around them', 
   assert.deepEqual(numbers(all.map(t => `"${t}",2026-12-23 10:11:12,QR_CODE`).join('\r\n')), upTo(transfer.total));
   assert.deepEqual(numbers(all.map(t => 'QR-Code:' + t).join('\n')), upTo(transfer.total));
   assert.deepEqual(numbers(all.map(t => t.replace(/(.{76})/g, '$1\n')).join('\n\n')), upTo(transfer.total));
+  assert.deepEqual(numbers(all.map(t => t.replace(/(.{76})/g, '$1\n') + '\n12:30 23/12/2026').join('\n')), upTo(transfer.total));
+  const unlucky = SQ.frameText({ number: 7, total: 9, spare: 1, place: 1, places: 1, screen: 0, id: '0123456789ABCSQ2', data: random(1).bytes(50) });
+  assert.deepEqual(numbers([unlucky, unlucky].join(' ')), [7, 7]);
   assert.deepEqual(numbers('nothing here SQ2: or SQ2:1/2:3'), []);
 });
 

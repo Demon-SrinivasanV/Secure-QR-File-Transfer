@@ -1,0 +1,150 @@
+[Secure-QR-File-Transfer] ==> [Phone Apps, Fixes]
+
+The QR reader as an app for Android, iPhone and iPad, and everything that a thorough test of both pages on a Mac, on Linux and on Windows brought to light. Owner, 12-23: "Can you kindly do an indepth testing of allthe features of this utility", "Also make an android apk or iso app that I can use on an android or iphone or ipad to scan the files from the utility", "it should most definitely work on Mac OS, Linux and Windows flawlessly", "Eleminate the inclusion of any and all .DS_Store files".
+
+The apps. With them a phone reads the codes itself and saves the file, so neither a film nor a second computer is needed. All three show the same page, qr-reader.html; around it is only what a page in an app cannot do alone: use the camera, open files and save them. No libraries. Android: a finished APK for Android 7 and newer. Its only permission is the camera; without the one for the internet, Android itself keeps it from opening a connection. iPhone and iPad: a project for Xcode or Swift Playground, because Apple does not allow installing an app by tapping a file. And the page as a web app for the home screen, which works offline once it was opened; it has to be put on an https server first, and nothing was published.
+
+Part of the screen covered. A lamp in the glass or an edge outside the picture used to hide the same codes in every pass, so waiting did not help. Now every code has another place on each screen and in each pass. With a covered code, edge or corner the file is complete after one or two passes. The codes themselves have not changed, and the reader does not care about their places.
+
+The camera. A camera can fall silent while the browser still calls it running; this happened on the Mac. The reader now says that it is waiting, starts the camera again up to three times, and then says what to do. On a phone it turns the camera off while another app is in front, and on again afterwards. The codes are outlined with thin rectangles, because the usual way wiped out the picture on some versions of Android. Two messages were wrong: with the file complete, it could still ask to hold still for a code that nobody needs any more, and after Remove it asked for the next screen although it no longer took any codes.
+
+Windows and Linux. There, a scrollbar takes part of the width, and it covered the outermost codes. The contrast themes of Windows and browsers that darken pages by themselves took away the white around the codes and the colours of the reader; both pages now keep them. Text files saved as UTF-16, as PowerShell does, are read. If a browser cannot play a film, the reader names the reason and the way out: Chrome on Linux cannot play HEVC, and Firefox on Linux needs the package ffmpeg. Browsers that hide pictures from pages, such as Tor Browser, get a clear message instead of "Looking for QR codes" forever. .gitattributes keeps the line ends the same on every system.
+
+Films. Some have to be played to be read, for example WebM recordings. If another tab was in front meanwhile, the film ran on without giving pictures, and codes were missed without a word, in one test 60 of 98. Now the film waits until the page is in front again. If a browser refuses to play it, as iPhones may in Low Power Mode, the reader says what to do. Firefox on Windows waited forever at a film it could not play, and at a damaged one, because it reports the size of the picture first and the error afterwards. The files behind it never got their turn. The reader now says what is wrong and goes on with the next file, also if a browser gives neither a picture nor an error for 30 seconds.
+
+Slow computers. On a Windows computer whose disk took seconds for every write, chosen files did not show up until the browser had opened its storage, a finished file could not be saved for up to 24 seconds although all of its codes were there, and the QR maker showed a wrong number until the first codes were painted. All three are gone: the list appears at once, a file is put together from memory while the disk is still writing, and the reader waits up to two minutes for the storage instead of 30 seconds.
+
+Locked-down computers. Where a browser does not compile scripts, for safety, turning the password into a key took 29 seconds. The browser's own function is used for that step now if there is one, and takes 0.05 seconds. The key is the same.
+
+Internet Explorer 11, which older Windows servers still have, imitates version 7 on company networks, and the QR maker stayed blank there. One line at the top of the page prevents that.
+
+Saving. Names longer than 255 bytes or made of dots only are turned into names that every system accepts. If two files are saved at once, the second one waits. What was read just before the page is closed is no longer lost.
+
+QR maker. It says so if a file is too large for the chosen way of recording, or if a folder was dropped. A file that was changed meanwhile can be chosen again. A resume field with only spaces in it counts as empty. After resuming, the settings show the number of spares in use.
+
+Old browsers get a sentence that explains it instead of an empty page, and the reader has a usable layout in browsers from before 2021.
+
+.DS_Store is out of the repository and ignored from now on. It is still in the previous commit, which is already published. It holds the view settings of a Finder window and the names of three folders (.git, .github, .vscode), nothing else.
+
+Checked 12-24: with the pages as they are in this commit, node --test test/ passed 47 of 47 on a Mac, on Ubuntu 26.04 and on Windows 11, the last two with x86-64 processors. node build.js writes the same files on Windows as on the Mac. Of 41 end-to-end tests in Chrome 159, all passed on the Mac, HEVC films included. On Ubuntu and on Windows 36 passed, and the other 5 are the HEVC films that Chrome cannot play there and says so. Edge 159 on Windows gave the same result before the last change to pictures.js; after it, the 21 tests around films, the camera and the storage were repeated, again with all but the 5 HEVC films passing. Firefox 162: all 5 groups of tests on Ubuntu; on Windows screenshots, H.264 films, the camera, passwords and the storage, and a message for HEVC. Damaged films, silent ones, and films that the browser refuses to play: a message each time, and the next file gets its turn. With another tab in front meanwhile, Chrome and Firefox read all 98 and all 278 codes of two films. Only on Windows: films made by its own encoder, a screenshot from the clipboard, scaling of 125, 150 and 175%, a contrast theme, and the pages opened from a network folder. Internet Explorer 11: in its engine the QR maker showed a file of 30,000 bytes, and the codes gave the same file again. WebKit, Safari's engine: H.264 and HEVC films, decoded directly and played. The Android app on a virtual phone with Android 16: a transfer with a film in place of its camera was complete after 16 seconds, and a WebM film gave all 278 codes although the app was in the background meanwhile. The iPhone app compiles for iOS 15.2 without warnings; run as a program on the Mac it passed 84 checks: opening a film, saving, cancelling, 11 odd names, two files at once, and the page being ended in the middle. Every saved file was the same byte for byte.
+
+Checked before the last changes and not repeated: the Android app with Android 11, 200 MB saved by it in 8 seconds, and a full storage, which it notices without leaving half a file behind. Codes on screens scaled from 67% to 300%: every module sharp. The QR maker in Chromium 60 from 2017 and the reader in Chromium 70 from 2018; the scripts in this commit were only parsed as the JavaScript of those years, without errors.
+
+Not tried: a real phone in front of a real screen, a real iPhone or iPad, Safari's camera, and Internet Explorer as a program, only its engine.
+
+>> .DS_Store
+Removed.
+
+>> .gitignore
+New. Ignores .DS_Store.
+
+>> .gitattributes
+New. The same line ends on every system, so that pages and scripts stay the way they were built.
+
+>> README.md
+A new section on the apps: what they do, how to install them on Android, iPhone and iPad, and what they may access. New answers on films that do not open, on Linux, and on old browsers. The technical part describes the apps, how codes change places, and what was tested and what was not.
+
+>> docs > app.png
+New. The app in three steps. The screens are real, from a virtual phone; the room and the monitor in front of it are drawn.
+
+>> qr-maker.html, qr-reader.html
+Built again from the files below, 110 KB and 207 KB.
+
+>> build.js
+Also writes the page into the iPhone app and builds the web app, whose version changes whenever one of its files does. It stops with an error if something it has to replace is missing.
+
+>> src > transfer.js
+placeOnScreen: which place a code takes on which screen in which pass.
+
+>> src > transport.js
+Finds codes in text from other scanner apps also if they wrap long lines and add the time, and if a transfer number happens to end like the start of a code.
+
+>> src > maker.js, maker.css, maker.html
+Codes change places. The width without the scrollbar. Messages for folders and for files that are too large, the same file chosen again, spaces in the resume field, spares after resuming. White stays white with contrast themes and forced dark mode. A sentence for browsers that are too old. For Internet Explorer 11: the line against version 7, and examples in grey instead of black. Enter leaves the field "Show only", so that it counts in every browser and the space bar plays again. No number until the first codes are painted.
+
+>> src > container.js
+The browser's own function turns the password into a key. If there is none, or if it fails, ours does it as before.
+
+>> src > mp4.js
+A damaged film that claims to have billions of frames is turned down at once instead of filling the memory.
+
+>> src > pictures.js
+Says why a film cannot be played, and notices browsers that hide pictures from pages. An error ends every wait for a film, and so do 30 seconds of silence; time in the background does not count. A film that has to be played waits while the page is hidden, and nothing depends any more on a picture being there before it is played, because phones load none.
+
+>> src > store.js
+Tells the database to finish at once, or the last codes would be lost if the page is just being closed. Keeps in memory what is still being written, so that a file can be finished before the disk is. Waits up to two minutes for the database to open.
+
+>> src > reader.js, reader.css, reader.html
+The watch over the camera, the pause while a phone shows something else, the two corrected messages, outlines made of rectangles, sound that Safari allows. Chosen files are listed before the storage is ready, and the browser asks for the camera or the window at once. File names, one file saved at a time, a place for the apps to put their own way of saving, UTF-16, folders. Layouts for phones, upright and sideways, and for older browsers; colours that stay with contrast themes. A sentence for browsers that are too old.
+
+>> src > web-app.js
+New. Keeps the web app on the device, so that it opens without a connection. It only ever fetches its own files.
+
+>> android > AndroidManifest.xml
+New. One permission, the camera. Nothing that was read goes into Google's backup or onto the next phone.
+
+>> android > build.sh
+New. Builds and signs the APK with a JDK and Google's SDK, without Gradle and without downloading anything.
+
+>> android > java > app > qrfiletransfer > reader > MainActivity.java
+New. The whole app, one class: shows the page, passes on the camera, opens files, saves them where the user wants, and shows the page again if Android ended it for lack of memory.
+
+>> android > save.js
+New. The page's half of saving. It hands the file over in pieces of 3 MB, so that large files fit.
+
+>> android > res > drawable > mark.xml
+New. The green corner square of a QR code, for the icon.
+
+>> android > res > mipmap-anydpi-v26 > icon.xml
+New. The icon for Android 8 and newer.
+
+>> android > res > mipmap-xxxhdpi > icon.png
+New. The icon for Android 7.
+
+>> android > res > values > app.xml
+New. White background, dark signs in the bar at the top.
+
+>> android > res > values-v27 > app.xml
+New. The same with dark signs in the bar at the bottom, which Android 8.1 and newer can do.
+
+>> android > res > xml > no_backup.xml
+New. Leaves everything out of backups on Android 12 and newer.
+
+>> android > .gitignore
+New. Keeps signing-key.p12 out of the repository. Whoever has that key can make updates for the app. It exists only on the computer where the app was built, and without it no update can be installed over the app.
+
+>> android > qr-reader.apk
+New. The finished app, 87 KB.
+
+>> ios > QR reader.swiftpm > Package.swift
+New. Name, icon, iOS 15.2 and newer, and why the app wants the camera.
+
+>> ios > QR reader.swiftpm > ReaderApp.swift
+New. The whole app: shows the page, allows it the camera and nothing else, saves files through the window of iOS. That window cannot be swiped away, because some versions of iOS do not tell the app about it, and the page would wait forever.
+
+>> ios > QR reader.swiftpm > Page.swift
+New, written by build.js. The page qr-reader.html as text in the app.
+
+>> ios > QR reader.swiftpm > Assets.xcassets > Contents.json
+New. Xcode wants it in this folder.
+
+>> ios > QR reader.swiftpm > Assets.xcassets > AppIcon.appiconset > AppIcon.png, Contents.json
+New. The icon.
+
+>> web-app > index.html, sw.js
+New, made by build.js. The page with an icon and offline use, and the script that keeps it on the device.
+
+>> web-app > manifest.webmanifest
+New. Name and icons for the home screen.
+
+>> web-app > icon-180.png, icon-192.png, icon-512.png
+New. The icon in the sizes that iPhones and Android want.
+
+>> test > core.test.js
+1 new test: a password gives the same keys with the browser's function, without it, and if it fails.
+
+>> test > transfer.test.js
+2 new tests: every code has another place in the next pass, and a covered part of the screen costs one or two more passes. More kinds of text from other scanner apps.
+
+>> test > mp4.test.js
+A film that claims to have four billion frames.

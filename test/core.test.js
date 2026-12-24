@@ -66,6 +66,27 @@ test('SHA-256, HMAC and PBKDF2 match OpenSSL', () => {
   }
 });
 
+test('a password gives the same keys with the PBKDF2 of the browser, without it, and if it fails', async t => {
+  const salt = random(6).bytes(8), real = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+  t.after(() => Object.defineProperty(globalThis, 'crypto', real));
+  const keysWith = subtle => {
+    Object.defineProperty(globalThis, 'crypto', { value: { subtle }, configurable: true });
+    return new Promise(done => SQ.deriveKeys('pässwörd', salt, 30000, () => {}, done));
+  };
+  let used = 0;
+  const theirs = await keysWith({
+    importKey: (...a) => crypto.webcrypto.subtle.importKey(...a),
+    deriveBits: (...a) => { used++; return crypto.webcrypto.subtle.deriveBits(...a); }
+  });
+  assert.equal(used, 1);
+  const seal = keys => Buffer.concat(Object.values(keys.box.encrypt(new Uint8Array(12), new Uint8Array(9), new Uint8Array(0))));
+  for (const subtle of [undefined, { importKey: () => Promise.reject(new Error('not here')) }]) {
+    const ours = await keysWith(subtle);
+    same(ours.nonce, theirs.nonce);
+    same(seal(ours), seal(theirs));
+  }
+});
+
 test('AES-256-GCM matches OpenSSL and refuses anything altered', () => {
   const rnd = random(5);
   for (let i = 0; i < 300; i++) {

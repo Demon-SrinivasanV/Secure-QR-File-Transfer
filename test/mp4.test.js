@@ -54,6 +54,12 @@ test('other and damaged files are turned down without harm', async () => {
   assert.equal(await SQ.openMovie(new Blob([])), null);
   assert.equal(await SQ.openMovie(new Blob([rnd.bytes(5000)])), null);
   assert.equal(await SQ.openMovie(new Blob([movie({ codec: box('vpcC', Buffer.alloc(8)) })])), null);
+  const greedy = Buffer.from(good), at = greedy.indexOf('stsz') + 8; // says that it has four billion frames
+  for (const size of [0, 1]) {
+    greedy.writeUInt32BE(size, at);
+    greedy.writeUInt32BE(0xffffffff, at + 4);
+    assert.equal(await SQ.openMovie(new Blob([greedy])), null);
+  }
   for (let i = 0; i < 300; i++) {
     const bad = Buffer.from(good);
     for (let k = 0; k < 3; k++) bad[rnd.int(bad.length)] = rnd.int(256);

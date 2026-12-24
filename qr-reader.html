@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge"> <!-- or Internet Explorer imitates version 7 on company networks -->
 <!-- This line makes the browser refuse every network connection from this page. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QR reader</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'%3E%3Cpath fill='%23fff' d='M0 0h7v7H0z'/%3E%3Cpath fill='%2300944a' d='M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2z' fill-rule='evenodd'/%3E%3C/svg%3E">
@@ -14,12 +16,12 @@ html, body { margin: 0; }
 .qrr {
   --navy: #0b3b84; --pale: #dbe3ef; --green: #00944a; --amber: #ffb81c; --red: #e4002b; --quiet: #3c4654;
   --signs: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
-  color: #000; background: #fff; min-height: 100vh; padding: 32px clamp(16px, 4vw, 64px) 60px;
+  color-scheme: only light; color: #000; background: #fff; min-height: 100vh; padding: 32px 4vw 60px; padding: 32px clamp(16px, 4vw, 64px) 60px;
   font: 17px/1.5 "Segoe UI", "Helvetica Neue", "Noto Sans", Arial, sans-serif;
 }
 .qrr, .qrr * { box-sizing: border-box; }
 .qrr [hidden] { display: none !important; }
-.qrr :is(h1, h2, button, label, summary, .qrr-say) { font-family: var(--signs); font-weight: 600; }
+.qrr h1, .qrr h2, .qrr button, .qrr label, .qrr summary, .qrr .qrr-say { font-family: var(--signs); font-weight: 600; }
 .qrr h1 { font-size: clamp(28px, 3.6vw, 50px); line-height: 1.05; letter-spacing: -0.5px; margin: 0 0 12px; text-wrap: balance; }
 .qrr h2 { font-size: 26px; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
 .qrr p { margin: 0 0 12px; }
@@ -32,20 +34,23 @@ html, body { margin: 0; }
 .qrr button.qrr-main { background: var(--navy); color: #fff; }
 .qrr button.qrr-main:hover { background: #072a61; }
 .qrr button.qrr-small { font-size: 16px; min-height: 36px; padding: 0 12px; }
-.qrr :is(input, select, textarea) { font: inherit; color: #000; background: #fff; border: 2px solid #000; border-radius: 0; padding: 7px 10px; }
-.qrr :is(button, input, select, textarea, summary):focus-visible { outline: 4px solid var(--amber); outline-offset: 2px; }
+.qrr input, .qrr select, .qrr textarea { font: inherit; color: #000; background: #fff; border: 2px solid #000; border-radius: 0; padding: 7px 10px; }
+.qrr button:focus-visible, .qrr input:focus-visible, .qrr select:focus-visible, .qrr textarea:focus-visible, .qrr summary:focus-visible { outline: 4px solid var(--amber); outline-offset: 2px; }
 
 .qrr-desk { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 32px clamp(24px, 4vw, 64px); align-items: start; }
 
-.qrr-view { position: relative; aspect-ratio: 16 / 9; border: 16px solid #000; background: #fff; transition: border-color .15s; }
+/* The contrast themes of Windows replace all colours. Where the colour is the message, it has to stay. */
+.qrr-view, .qrr-bar, .qrr-key i { forced-color-adjust: none; }
+.qrr-view { position: relative; aspect-ratio: 16 / 9; border: 16px solid #000; background: #fff; color: #000; transition: border-color .15s; }
 .qrr-view.qrr-on { background: #000; }
 .qrr-view[data-light=part] { border-color: var(--amber); }
 .qrr-view[data-light=read] { border-color: var(--green); }
 .qrr-view.qrr-over { border-color: var(--navy); background: #e4edfb; }
-.qrr-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.qrr-flash { position: absolute; inset: 0; border: 44px solid var(--green); opacity: 0; pointer-events: none; }
-.qrr-invite { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 20px clamp(16px, 4vw, 56px); overflow: auto; }
+.qrr-view canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.qrr-flash { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 44px solid var(--green); opacity: 0; pointer-events: none; }
+.qrr-invite { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 20px 4vw; padding: 20px clamp(16px, 4vw, 56px); overflow: auto; }
 .qrr-invite p { max-width: 36em; }
+.qrr:not(.qrr-phone) .qrr-touch, .qrr-phone .qrr-mouse { display: none; }
 .qrr-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
 .qrr-say { font-size: clamp(22px, 2.4vw, 32px); line-height: 1.2; min-height: 1.2em; margin: 16px 0 14px !important; }
@@ -60,7 +65,7 @@ html, body { margin: 0; }
 .qrr-files .qrr-bad { flex-basis: 100%; }
 .qrr details { margin-bottom: 14px; }
 .qrr summary { cursor: pointer; font-size: 17px; }
-.qrr textarea { display: block; width: 100%; height: 110px; margin: 8px 0; font-size: 15px; }
+.qrr textarea { display: block; width: 100%; height: 110px; margin: 8px 0; font-size: 16px; }
 
 .qrr-note { font-size: 15px; color: var(--quiet); }
 .qrr-bad { border-left: 8px solid var(--red); padding: 4px 0 4px 12px; }
@@ -84,6 +89,22 @@ html, body { margin: 0; }
   .qrr-desk { grid-template-columns: minmax(0, 1fr); }
   .qrr-view { border-width: 12px; }
   .qrr-view:not(.qrr-on) { aspect-ratio: auto; padding: 12px 0; }
+  .qrr-files { max-height: 132px; } /* leaves room for the received files below */
+  .qrr-view.qrr-on { aspect-ratio: var(--shape, 1.78); max-height: 62vh; margin: 0 auto; }
+}
+/* Browsers from before 2021 know neither aspect-ratio nor gaps in a row. */
+@supports not (aspect-ratio: 1) {
+  .qrr-view.qrr-on { height: 56vw; max-height: 62vh; }
+  .qrr-row > * { margin: 0 10px 10px 0; }
+  .qrr-card { margin-top: 30px; }
+}
+/* A phone on its side: the whole picture, and everything there is to press next to it. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .qrr { padding-top: 10px; }
+  .qrr-watching .qrr-name { display: none; }
+  .qrr-watching .qrr-desk > section:first-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 26%); gap: 0 16px; align-content: start; }
+  .qrr-watching .qrr-desk > section:first-child > * { grid-column: 2; }
+  .qrr-watching .qrr-desk > section:first-child > .qrr-view { grid-column: 1; grid-row: 1 / span 6; margin: 0; aspect-ratio: auto; max-height: none; height: calc(100vh - 20px); height: calc(100svh - 20px); }
 }
 </style>
 </head>
@@ -1151,12 +1172,13 @@ html, body { margin: 0; }
 
   // Finds codes in text from another scanner app, whatever it put between them.
   function parseFrames(text) {
-    var out = [], pieces = text.split(PREFIX), rest = /[^0-9A-Z$*\-.\/:][\s\S]*$/;
+    // Looks for more than the prefix, because a transfer id may end in "SQ2" as well.
+    var out = [], pieces = text.split(/SQ2:(?=[\d\s]+\/[\d\s]+:)/);
     for (var i = 1; i < pieces.length; i++) {
-      // A code ends at the first character that cannot be part of one, unless the app
-      // wrapped long lines.
-      var f = parseFrame(PREFIX + pieces[i].replace(rest, '')) ||
-              parseFrame(PREFIX + pieces[i].replace(/\s+/g, '').replace(rest, ''));
+      // A code ends at the first character that cannot be part of one.
+      var words = pieces[i].slice(0, 9999).replace(/[^0-9A-Z$*\-.\/:\s][\s\S]*$/, '').split(/\s+/);
+      // Mostly it is the first word. But some apps wrap long lines, and some add the time.
+      for (var n = 0, code = PREFIX, f = null; !f && n < words.length; n++) f = parseFrame(code += words[n]);
       if (f) out.push(f);
     }
     return out;
@@ -1281,25 +1303,46 @@ html, body { margin: 0; }
   // ---- Keys ----
 
   /*
-   * Runs PBKDF2 in short steps so the page stays alive. Calls done(keys).
-   * keys.seal encrypts; keys.nonce derives each nonce from the data it protects. A
+   * Runs PBKDF2 and calls done(master key). The browser's own version gives the same result
+   * as ours, and is hundreds of times faster where scripts are not compiled for safety.
+   * Ours runs in short steps so the page stays alive.
+   */
+  function stretch(password, salt, iterations, progress, done) {
+    function ourselves() {
+      var work = new SQ.Pbkdf2(password, salt, iterations);
+      (function next() {
+        if (work.step(20000)) {
+          done(work.key());
+          return;
+        }
+        progress(1 - work.left / iterations);
+        soon(next);
+      })();
+    }
+    var subtle = root.crypto && root.crypto.subtle;
+    progress(0);
+    if (!subtle) {
+      ourselves();
+      return;
+    }
+    subtle.importKey('raw', password, { name: 'PBKDF2' }, false, ['deriveBits']).then(function (key) {
+      return subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: iterations }, key, 256);
+    }).then(function (bits) { done(new Uint8Array(bits)); }, ourselves);
+  }
+
+  /*
+   * Turns a password into keys and calls done(keys).
+   * keys.box encrypts; keys.nonce derives each nonce from the data it protects. A
    * nonce can then only repeat for identical data, even when a salt is used again.
    */
   function deriveKeys(password, salt, iterations, progress, done) {
     if (password.normalize) password = password.normalize('NFC');
-    var work = new SQ.Pbkdf2(SQ.utf8Encode(password), salt, iterations);
-    (function next() {
-      if (!work.step(20000)) {
-        progress(1 - work.left / iterations);
-        soon(next);
-        return;
-      }
-      var master = work.key();
+    stretch(SQ.utf8Encode(password), salt, iterations, progress, function (master) {
       done({
         box: new SQ.Aes256Gcm(SQ.hmac(master, [SQ.utf8Encode('SQ2 encrypt')])),
         nonce: SQ.hmac(master, [SQ.utf8Encode('SQ2 nonce')])
       });
-    })();
+    });
   }
 
   // ---- Records ----
@@ -1631,6 +1674,21 @@ html, body { margin: 0; }
     });
   };
 
+  /*
+   * Which of the places on the screen a code should take: `i` says which of the codes on
+   * that screen it is, and `screen` and `pass` which screen in which pass. All count from 0,
+   * and so do the places, row by row.
+   *
+   * It is another place on every screen and in every pass. If part of the screen can never
+   * be read, because of a reflection or because the camera does not see it all, that costs
+   * each group of codes only a few, and the next pass shows them somewhere else: one row
+   * and one column further on.
+   */
+  function placeOnScreen(i, screen, pass, columns, rows) {
+    var further = columns > 1 ? columns + 1 : 1; // in a single column there is only the next row
+    return (i + screen + pass * further) % (columns * rows);
+  }
+
   // ---- Resume codes: transfer id, chunk size, spares ----
 
   function resumeCode(id, chunkSize, spare) {
@@ -1645,6 +1703,7 @@ html, body { margin: 0; }
   }
 
   SQ.openTransfer = openTransfer;
+  SQ.placeOnScreen = placeOnScreen;
   SQ.resumeCode = resumeCode;
 })(typeof self !== 'undefined' ? self : globalThis);
 
@@ -2008,10 +2067,13 @@ html, body { margin: 0; }
         db.createObjectStore('groups'); // [transfer key, group] -> data of a complete group
         db.createObjectStore('parts'); // [transfer key, group, part] -> data of one code
       };
+      // On a slow and busy computer this may take a minute. Some versions of Safari never answer.
+      const tooLate = new Promise((resolve, reject) => setTimeout(reject, 120000, new Error('The database does not answer')));
       const store = new DiskStore();
-      store.db = await settled(request);
+      store.db = await Promise.race([settled(request), tooLate]);
       store.failed = failed;
       store.memory = new MemoryStore();
+      store.writing = new MemoryStore();
       return store;
     }
 
@@ -2028,6 +2090,7 @@ html, body { margin: 0; }
           transaction.oncomplete = resolve;
           transaction.onabort = () => fail(transaction.error);
           work(...names.map(name => transaction.objectStore(name)));
+          if (transaction.commit) transaction.commit(); // or it would be lost if the page is being closed
         } catch (error) { // the browser has closed the database
           fail(error);
         }
@@ -2075,15 +2138,20 @@ html, body { margin: 0; }
         for (const [group, parts] of list) for (const [part, data] of parts) store.put(data, [key, group, part]);
       }, () => this.memory.putParts(key, list));
     }
-    putGroup(key, group, bytes) {
-      return this.write(['groups', 'parts'], (groups, parts) => {
+    async putGroup(key, group, bytes) {
+      this.writing.putGroup(key, group, bytes);
+      await this.write(['groups', 'parts'], (groups, parts) => {
         groups.put(bytes, [key, group]);
         parts.delete(under(key, group));
       }, () => this.memory.putGroup(key, group, bytes));
+      this.writing.dropGroup(key, group);
     }
-    // Memory comes second in these two: it is where data ends up if writing it fails, and
-    // reading waits for everything that is still being written.
+    // Some disks take seconds to write, so a group can be had before that is done. Memory
+    // comes last in these two: it is where data ends up if writing it fails, and the
+    // database answers only after it has written everything from before the question.
     async getGroup(key, group) {
+      const early = await this.writing.getGroup(key, group);
+      if (early) return early;
       const [bytes] = await this.read('groups', store => [store.get([key, group])]);
       return bytes || this.memory.getGroup(key, group);
     }
@@ -2095,6 +2163,7 @@ html, body { margin: 0; }
     }
     dropGroup(key, group) {
       this.memory.dropGroup(key, group);
+      this.writing.dropGroup(key, group);
       return this.write(['groups', 'parts'], (groups, parts) => {
         groups.delete([key, group]);
         parts.delete(under(key, group));
@@ -2102,6 +2171,7 @@ html, body { margin: 0; }
     }
     remove(key) {
       this.memory.remove(key);
+      this.writing.remove(key);
       return this.write(['transfers', 'groups', 'parts'], (transfers, groups, parts) => {
         transfers.delete(key);
         groups.delete(under(key));
@@ -3335,6 +3405,7 @@ html, body { margin: 0; }
 
       const count = u32(stsz.start + 8), same = u32(stsz.start + 4), samples = [];
       if (!count) return null; // the frames are listed elsewhere (a "fragmented" file)
+      if (count > 5e6 || !same && count * 4 > stsz.end - stsz.start) return null; // the list is damaged
       for (let i = 0; i < count; i++) samples.push({ offset: 0, size: same || u32(stsz.start + 12 + i * 4), time: 0, key: !stss });
       for (let i = 0; stss && i < u32(stss.start + 4); i++) samples[u32(stss.start + 8 + i * 4) - 1].key = true;
 
@@ -3393,13 +3464,28 @@ html, body { margin: 0; }
   const LARGEST = 4096; // pixels on the long side. Bigger photos are scaled down.
   const SPACING = 28000; // microseconds between frames used, about 35 per second
 
+  // Some browsers hide pictures from pages, for example Tor Browser and LibreWolf. They return
+  // noise instead, and without this check it would look as if there were no codes.
+  function checkCanvas() {
+    const context = document.createElement('canvas').getContext('2d');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, 8, 1);
+    const { data } = context.getImageData(0, 0, 16, 1);
+    for (let i = 0; i < 16; i++) {
+      if (Math.abs(data[i * 4] - (i < 8 ? 255 : 0)) > 60) throw new Error('This browser hides the content of pictures from pages, so no code can be read. Allow it for this page in the address bar, or use another browser.');
+    }
+  }
+
   let canvas = null;
   // The slow way that always works: draws the source, then looks at the pixels.
   function capture(source, width, height) {
     const scale = Math.min(1, LARGEST / Math.max(width, height));
     width = Math.max(1, Math.round(width * scale));
     height = Math.max(1, Math.round(height * scale));
-    if (!canvas) canvas = document.createElement('canvas');
+    if (!canvas) {
+      checkCanvas();
+      canvas = document.createElement('canvas');
+    }
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
@@ -3459,13 +3545,39 @@ html, body { margin: 0; }
     return capture(video, video.videoWidth, video.videoHeight);
   }
 
+  // Waits for a promise, but not forever: with films they cannot play, some browsers just fall
+  // silent. The time while the page is hidden does not count, because then they may pause.
+  async function unlessSilent(promise) {
+    let timer, seconds = 30;
+    const silence = new Promise((resolve, reject) => {
+      timer = setInterval(() => {
+        if (!document.hidden && !seconds--) reject(new Error('This browser does not get any further with this video. Try another browser, or film again.'));
+      }, 1000);
+    });
+    try {
+      return await Promise.race([promise, silence]);
+    } finally {
+      clearInterval(timer);
+    }
+  }
+
+  const HEVC = 'This film is in the HEVC format, which this browser cannot play. Open it on the phone that made it, or in another browser. Or film again in H.264: on an iPhone choose Settings, Camera, Formats, Most Compatible; on other phones turn off HEVC in the camera app.';
+  const CANNOT_PLAY = {
+    hvc1: HEVC,
+    hev1: HEVC,
+    avc1: 'This browser cannot play this H.264 film, or the file is damaged. Try another browser, for example Chrome. On Linux, Firefox needs the package "ffmpeg" for such films.'
+  };
+
   // The frames of a video. The next one is only prepared once the caller asks for it, so
   // memory use stays flat however long the video is.
   async function* moviePictures(file) {
-    let movie = null;
+    let movie = null, problem = 'This browser cannot open this file. If it is a video, try another browser or convert it to MP4 (H.264).';
     try {
-      movie = root.VideoDecoder ? await SQ.openMovie(file) : null;
-      if (movie && !(await VideoDecoder.isConfigSupported(movie.config)).supported) movie = null;
+      movie = await SQ.openMovie(file);
+      if (movie) {
+        problem = CANNOT_PLAY[movie.config.codec.slice(0, 4)] || problem;
+        if (!root.VideoDecoder || !(await VideoDecoder.isConfigSupported(movie.config)).supported) movie = null;
+      }
     } catch {
       movie = null;
     }
@@ -3481,7 +3593,7 @@ html, body { margin: 0; }
         console.warn('Direct decoding failed, playing the video instead:', error);
       }
     }
-    yield* playedPictures(file, done);
+    yield* playedPictures(file, done, problem);
   }
 
   async function* decodedPictures(file, { config, samples }) {
@@ -3516,7 +3628,7 @@ html, body { margin: 0; }
         } else if (finished) {
           return;
         } else {
-          await new Promise(resolve => { wake = resolve; });
+          await unlessSilent(new Promise(resolve => { wake = resolve; }));
         }
       }
       throw failure;
@@ -3527,33 +3639,34 @@ html, body { margin: 0; }
   }
 
   // The slow way, for every other kind of video: play it and look at each frame.
-  async function* playedPictures(file, from) {
+  async function* playedPictures(file, from, problem) {
     const video = document.createElement('video'), url = URL.createObjectURL(file);
+    let seen = from > 0;
+    // Until this event, or until the video breaks. Then the event never comes.
+    const until = event => unlessSilent(new Promise(resolve => { video['on' + event] = video.onerror = resolve; })).catch(() => {});
     try {
       video.muted = true;
       video.playsInline = true;
       video.src = url;
-      await new Promise((resolve, reject) => {
-        video.onloadeddata = resolve;
-        video.onerror = () => reject(new Error('This browser cannot open this file. If it is a video, try another browser or convert it to MP4 (H.264).'));
-      });
+      await until('loadedmetadata');
+      if (!video.videoWidth) throw new Error(problem); // some browsers then play just the sound
       const length = Number.isFinite(video.duration) ? video.duration : 0;
       if (from && length) {
         video.currentTime = from * length;
-        await new Promise(resolve => { video.onseeked = resolve; });
+        await until('seeked');
       }
       for (;;) {
-        yield {
-          picture: await captureVideo(video), time: length ? Math.min(1, video.currentTime / length) : null,
-          draw: (context, ...place) => context.drawImage(video, ...place)
-        };
+        // Firefox knows the size even of films that it cannot play, and gives up later.
+        if (video.error) throw new Error(seen ? 'The video stopped playing halfway. The file may be damaged.' : problem);
+        if (video.readyState > 1) { // phones have no picture before the video is played
+          seen = true;
+          yield {
+            picture: await captureVideo(video), time: length ? Math.min(1, video.currentTime / length) : null,
+            draw: (context, ...place) => context.drawImage(video, ...place)
+          };
+        }
         if (video.ended) return;
-        // Run until the next frame is on, then hold still while it is being read.
-        const frame = nextFrame(video);
-        await video.play();
-        const more = await frame;
-        if (more) video.pause();
-        else if (video.error) throw new Error('The video stopped playing halfway. The file may be damaged.');
+        await advance(video);
       }
     } finally {
       video.removeAttribute('src');
@@ -3562,10 +3675,34 @@ html, body { margin: 0; }
     }
   }
 
+  // Lets a video run until the next frame is on, and holds it there. While the page is hidden,
+  // browsers show it no frames but let the video run on, so it has to wait.
+  async function advance(video) {
+    let run;
+    const refused = new Promise((resolve, reject) => {
+      run = () => {
+        if (document.hidden) video.pause();
+        else video.play().catch(error => {
+          if (error.name === 'NotAllowedError') reject(new Error('This browser does not let the page play the video. Allow it in the settings of the browser, or on an iPhone turn off Low Power Mode. Then open the file again.'));
+        });
+      };
+    });
+    const frame = nextFrame(video);
+    document.addEventListener('visibilitychange', run);
+    run();
+    try {
+      await unlessSilent(Promise.race([frame, refused]));
+    } finally {
+      document.removeEventListener('visibilitychange', run);
+      video.pause();
+    }
+  }
+
   // Resolves to true at the next new frame, or to false when the video is over.
   function nextFrame(video) {
     return new Promise(resolve => {
       const time = video.currentTime;
+      if (video.error) resolve(false);
       video.onended = video.onerror = () => resolve(false);
       if (video.requestVideoFrameCallback) {
         video.requestVideoFrameCallback(() => resolve(true));
@@ -3927,7 +4064,7 @@ html, body { margin: 0; }
           <div class="qrr-flash" data-id="flash"></div>
           <div class="qrr-invite" data-id="invite">
             <h1>Turn QR codes back into a file</h1>
-            <p>Point a camera at the QR maker's screen, or drop a recording of it here. Videos, photos and screenshots all work.
+            <p>Point a camera at the QR maker's screen, or <span class="qrr-mouse">drop a recording of it here</span><span class="qrr-touch">open a recording of it</span>. Videos, photos and screenshots all work.
               Everything stays on this device.</p>
             <div class="qrr-row">
               <button type="button" class="qrr-main" data-id="camera">Start camera</button>
@@ -3993,6 +4130,44 @@ html, body { margin: 0; }
     return (bytes < 10 ? bytes.toFixed(1) : Math.round(bytes)) + ' ' + units[i];
   }
 
+  // Most systems cannot store names of more than 255 bytes, and browsers add a few while saving.
+  function shortName(name) {
+    const [ending] = /\.[^.]{1,15}$/.exec(name) || [''], letters = [...name.slice(0, name.length - ending.length)].slice(0, 200);
+    while (SQ.utf8Encode(letters.join('') + ending).length > 200) letters.pop();
+    return letters.join('') + ending;
+  }
+
+  // Programs on Windows, for example PowerShell, may save text as UTF-16. It starts with a mark of two bytes.
+  async function readText(file) {
+    const bytes = new Uint8Array(await new Response(file).arrayBuffer()), mark = bytes[0] << 8 | bytes[1];
+    return new TextDecoder(mark === 0xfffe ? 'utf-16le' : mark === 0xfeff ? 'utf-16be' : 'utf-8').decode(bytes);
+  }
+
+  // Gives a finished file to the browser. Resolves to false if it was not saved after all.
+  // The apps for phones put their own way here, because only browsers have downloads.
+  SQ.saveFile = async (file, name) => {
+    // On the home screen of an iPhone there are no downloads either, but there is a share sheet.
+    if (navigator.standalone && navigator.canShare) {
+      const files = [new File([file], name, { type: file.type })];
+      try {
+        if (navigator.canShare({ files })) {
+          await navigator.share({ files });
+          return true;
+        }
+      } catch (error) {
+        if (error.name === 'AbortError') return false;
+      }
+    }
+    const link = document.createElement('a'), url = URL.createObjectURL(file);
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return true;
+  };
+
+  let saving = null; // the file being saved. The apps can only deal with one at a time.
+
   function build(element, markup) {
     element.innerHTML = markup;
     const ui = {};
@@ -4043,7 +4218,8 @@ html, body { margin: 0; }
     get name() {
       if (!this.about) return this.locked ? 'Encrypted file' : 'Incoming file';
       // Only a plain file name, whatever the other side made of it.
-      return this.about.name.replace(/[\0-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, '').split(/[\\/]/).pop() || 'file';
+      const name = this.about.name.replace(/[\0-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, '').split(/[\\/]/).pop();
+      return /[^.\s]/.test(name) ? shortName(name) : 'file';
     }
 
     // Shows how things stand, and does the next step if everything for it is there.
@@ -4123,13 +4299,16 @@ html, body { margin: 0; }
       this.file = new Blob([...large, ...small], { type: 'application/octet-stream' });
     }
 
-    save() {
-      const link = document.createElement('a'), url = URL.createObjectURL(this.file);
-      link.href = url;
-      link.download = this.name;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      this.saved = true;
+    async save() {
+      const button = this.ui.save;
+      button.disabled = true;
+      button.textContent = 'Saving';
+      while (saving) await saving;
+      saving = SQ.saveFile(this.file, this.name).catch(error => console.error(error));
+      if (await saving) this.saved = true;
+      saving = null;
+      button.textContent = 'Save file';
+      button.disabled = false;
     }
 
     // One tile for every code, with its number if there is room. If there are very many,
@@ -4187,7 +4366,11 @@ html, body { margin: 0; }
     const page = document.createElement('div');
     page.className = 'qrr';
     const ui = build(page, PAGE);
-    element.replaceChildren(page);
+    // Either will do, because some phones with a pen claim to have one of the two.
+    const onPhone = root.matchMedia('(pointer: coarse), (pointer: fine) and (hover: none)').matches; // the second one means a pen
+    page.classList.toggle('qrr-phone', onPhone);
+    element.textContent = '';
+    element.appendChild(page);
 
     const readers = new SQ.Readers(Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 2) - 1)));
     const cards = new Map(); // transfer key -> card
@@ -4219,6 +4402,7 @@ html, body { margin: 0; }
       const card = new Card(incoming, store, () => {
         cards.delete(incoming.key);
         ignored.add(incoming.key); // its codes may still be in view
+        familiar = new SQ.Familiar();
         store.remove(incoming.key);
         card.element.remove();
         ui.empty.hidden = cards.size > 0;
@@ -4247,6 +4431,9 @@ html, body { margin: 0; }
       }
       return touched;
     }
+
+    // Whether nothing more is needed for any of these files.
+    const complete = cards => [...cards].every(card => card.incoming.complete);
 
     // Large files take a long time to film, so warn at the start if they will not fit.
     async function checkRoom(size) {
@@ -4281,10 +4468,12 @@ html, body { margin: 0; }
     const context = ui.picture.getContext('2d');
     let shown = null; // the item on display
     let spot = null; // where on the canvas it is
+    let shape = 0;
 
     function draw(item, width, height) {
       const ratio = root.devicePixelRatio || 1, w = Math.round(ui.picture.clientWidth * ratio), h = Math.round(ui.picture.clientHeight * ratio);
       if (ui.picture.width !== w || ui.picture.height !== h) Object.assign(ui.picture, { width: w, height: h });
+      if (shape !== width / height) ui.view.style.setProperty('--shape', shape = width / height);
       const scale = Math.min(w / width, h / height);
       spot = { x: (w - width * scale) / 2, y: (h - height * scale) / 2, width: width * scale, height: height * scale, line: 4 * ratio };
       context.clearRect(0, 0, w, h);
@@ -4292,16 +4481,21 @@ html, body { margin: 0; }
       shown = item;
     }
 
+    // Made of thin rectangles, because stroke() wipes out the rest of the picture on some
+    // versions of Android.
     function outline(codes, { width, height }) {
-      context.lineWidth = spot.line;
-      context.lineJoin = 'round';
+      const { line } = spot;
       for (const { corners, frame } of codes) {
-        context.strokeStyle = frame ? GREEN : AMBER;
-        context.beginPath();
-        for (const [x, y] of corners) context.lineTo(spot.x + x / width * spot.width, spot.y + y / height * spot.height);
-        context.closePath();
-        context.stroke();
+        context.fillStyle = frame ? GREEN : AMBER;
+        const points = corners.map(([x, y]) => [spot.x + x / width * spot.width, spot.y + y / height * spot.height]);
+        points.forEach(([x, y], i) => {
+          const [toX, toY] = points[(i + 1) % points.length], length = Math.hypot(toX - x, toY - y) || 1;
+          const across = (toX - x) / length, down = (toY - y) / length;
+          context.setTransform(across, down, -down, across, x, y);
+          context.fillRect(-line / 2, -line / 2, length + line, line);
+        });
       }
+      context.setTransform(1, 0, 0, 1, 0, 0);
     }
 
     function viewing(on) {
@@ -4310,17 +4504,25 @@ html, body { margin: 0; }
       ui.stop.hidden = ui['sound-label'].hidden = !live;
       ui['cameras-label'].hidden = !live || ui.cameras.options.length < 2;
       ui.view.classList.toggle('qrr-on', on);
+      page.classList.toggle('qrr-watching', on);
       if (!on) light('');
     }
 
     const light = state => { ui.view.dataset.light = state; };
 
     let audio = null;
-    function beep(pitch, seconds) {
-      if (!ui.sound.checked) return;
+    // Safari only allows sound that was turned on while the user pressed something.
+    function allowSound() {
       try {
         audio = audio || new AudioContext();
         audio.resume();
+      } catch { /* silence will do */ }
+    }
+
+    function beep(pitch, seconds) {
+      if (!ui.sound.checked) return;
+      allowSound();
+      try {
         const tone = audio.createOscillator(), volume = audio.createGain(), now = audio.currentTime;
         tone.frequency.value = pitch;
         volume.gain.setValueAtTime(0.15, now);
@@ -4333,42 +4535,54 @@ html, body { margin: 0; }
 
     // ---- Live: a camera, or a window on this computer ----
 
-    let live = null; // { stream, video }
+    let live = null; // { stream, video, isCamera, silentSince }
+    let turn = 0; // goes up with every start and stop, so that whatever comes too late is noticed
+    let familiar = null; // the last screen that was read completely, which needs no second look
 
-    async function start(getStream) {
-      await ready;
-      stop();
+    async function start(getStream, isCamera) {
+      const mine = ++turn;
+      say(isCamera ? 'Waiting for the camera' : ''); // the browser may ask first, and some cameras take seconds
+      release();
       trouble('');
-      ignored = new Set();
-      let session = null;
       try {
-        const stream = await getStream(), video = document.createElement('video');
-        stop(); // the button may have been pressed twice
-        session = live = { stream, video };
+        const stream = await getStream(), video = document.createElement('video'); // at once, or browsers refuse to share a window
+        await ready;
+        if (mine !== turn) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
+        const session = live = { stream, video, isCamera, silentSince: performance.now() + 6000 }; // some cameras need a while at first
+        if (rest()) return;
         stream.getVideoTracks()[0].onended = () => { if (live === session) stop(); };
         video.muted = true;
         video.playsInline = true;
         video.srcObject = stream;
         await video.play();
-        if (live !== session) return;
+        if (mine !== turn) return;
         viewing(true);
         say('Looking for QR codes');
         await watch(session);
       } catch (error) {
-        if (live !== session) return;
+        if (mine !== turn) return;
         stop();
         trouble({
-          NotAllowedError: 'The browser is not allowed to use the camera or window. Allow it in the browser and in the system settings, then try again.',
+          NotAllowedError: 'The camera or window may not be used. Allow it in the browser or in the settings of this device, then try again.',
           NotFoundError: 'There is no camera on this device.',
-          NotReadableError: 'Another program is using the camera. Close it, then try again.'
-        }[error.name] || 'This did not start: ' + error.message);
+          OverconstrainedError: 'This camera is no longer there. Start again to use another one.',
+          NotReadableError: 'Another program or app is using the camera. Close it, then try again.'
+        }[error.name] || (/^This browser/.test(error.message) ? '' : 'This did not start: ') + error.message);
       }
     }
 
-    function stop() {
-      if (!live) return;
-      live.stream.getTracks().forEach(track => track.stop());
+    function release() {
+      if (live) live.stream.getTracks().forEach(track => track.stop());
       live = null;
+    }
+
+    function stop() {
+      turn++;
+      restarts = 0;
+      release();
       viewing(working);
       say('');
     }
@@ -4380,14 +4594,33 @@ html, body { margin: 0; }
         const stream = await navigator.mediaDevices.getUserMedia({ video }), [track] = stream.getVideoTracks();
         track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
         const cameras = (await navigator.mediaDevices.enumerateDevices()).filter(device => device.kind === 'videoinput');
-        ui.cameras.replaceChildren(...cameras.map((camera, i) => new Option(camera.label || 'Camera ' + (i + 1), camera.deviceId)));
+        ui.cameras.textContent = '';
+        cameras.forEach((camera, i) => ui.cameras.add(new Option(camera.label || 'Camera ' + (i + 1), camera.deviceId)));
         ui.cameras.value = track.getSettings().deviceId;
         return stream;
-      });
+      }, true);
     }
 
+    // On a busy computer a camera may fall silent while the browser still says that it is
+    // running. Starting it again helps. This is only for cameras, because a window sends no
+    // pictures either for as long as nothing in it changes.
+    let restarts = 0; // in a row, without any picture in between
+    setInterval(() => {
+      if (!live || !live.isCamera) return;
+      if (document.hidden && !SQ.readsHidden) live.silentSince = performance.now();
+      const silent = performance.now() - live.silentSince;
+      if (silent < 2000) return;
+      light(''); // what it said last may no longer be true
+      say('Waiting for the camera');
+      if (silent < 4000) return;
+      if (restarts < 3) startCamera(ui.cameras.value);
+      else trouble('The camera sends no pictures. Close other programs or apps, then start it again.');
+      restarts++;
+    }, 1000);
+
     async function watch(session) {
-      const { stream, video } = session, screen = new SQ.ScreenWatch(), familiar = new SQ.Familiar();
+      const { stream, video } = session, screen = new SQ.ScreenWatch();
+      familiar = new SQ.Familiar();
       let newest = -1; // the order number of the latest picture that was read
       let inView = null; // what was found in it: { codes, picture, at }
       let last = '', wholeAt = -1e9, running = false; // about the last screen that was read completely
@@ -4401,7 +4634,10 @@ html, body { margin: 0; }
         inView = { codes, picture, at: now };
         screen.see(frames);
 
-        if (frames.length && screen.whole) {
+        if (frames.length && !touched.size) {
+          light('');
+          say('You removed this file. To receive it after all, stop and start again.');
+        } else if (frames.length && screen.whole) {
           if (last !== screen.screen) { // a new screen, completely read
             running = now - wholeAt < 900; // the maker is playing rather than being stepped through
             last = screen.screen;
@@ -4412,7 +4648,7 @@ html, body { margin: 0; }
           const which = numbers.length === 1 ? `Code ${end}` : `Codes ${numbers[0]} to ${end}`;
           const show = () => {
             light('read');
-            say([...touched].every(card => card.incoming.complete) ? 'All codes are in. You can stop.' : running ? `Reading along: ${which.toLowerCase()}` : `${which} read. Show the next.`);
+            say(complete(touched) ? 'All codes are in. You can stop.' : running ? `Reading along: ${which.toLowerCase()}` : `${which} read. Show the next.`);
           };
           show();
           if (SQ.wholeScreen(codes)) {
@@ -4422,6 +4658,9 @@ html, body { margin: 0; }
               show();
             };
           }
+        } else if (frames.length && complete(touched)) { // what is missing on this screen is not needed
+          light('read');
+          say('All codes are in. You can stop.');
         } else if (!(running && now - wholeAt < 900)) { // no flicker while the maker is playing
           light(codes.length ? 'part' : '');
           say(frames.length ? `${screen.codes.size} of ${screen.places} codes on this screen read. Hold still.`
@@ -4444,20 +4683,38 @@ html, body { margin: 0; }
       let order = 0, free = null;
       for await (const picture of SQ.livePictures(stream, video)) {
         if (live !== session) return;
+        session.silentSince = Infinity;
+        if (restarts > 3) trouble(''); // it was said to send nothing
+        restarts = 0;
         if (familiar.knows(picture)) {
           known();
-          continue;
+        } else {
+          const number = order++, reading = readers.read(picture).then(codes => found(codes, picture, number));
+          // With every worker busy, wait for one instead of piling up pictures.
+          free = free ? Promise.race([free, reading]) : reading;
+          if (!readers.idle.length) await free;
+          if (readers.idle.length) free = null;
         }
-        const number = order++, reading = readers.read(picture).then(codes => found(codes, picture, number));
-        // With every worker busy, wait for one instead of piling up pictures.
-        free = free ? Promise.race([free, reading]) : reading;
-        if (!readers.idle.length) await free;
-        if (readers.idle.length) free = null;
+        session.silentSince = performance.now(); // from here on it waits for the camera
       }
     }
 
-    if (!SQ.readsHidden) document.addEventListener('visibilitychange', () => {
-      if (live && document.hidden) trouble('This browser only looks at the camera while this page is visible. Codes shown in the meantime were missed.');
+    // A phone that shows another app does not point at the codes either, so its camera is
+    // turned off meanwhile. A computer goes on, because there another window may be in front.
+    let paused = false;
+    function rest() {
+      if (!onPhone || !document.hidden || !live) return false;
+      paused = true;
+      stop();
+      return true;
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && paused) {
+        paused = false;
+        startCamera(ui.cameras.value);
+      } else if (!rest() && document.hidden && live && !SQ.readsHidden) {
+        trouble('This browser only looks at the camera while this page is visible. Codes shown in the meantime were missed.');
+      }
     });
 
     // Never more than two flashes a second, for the sake of people with epilepsy.
@@ -4486,10 +4743,9 @@ html, body { margin: 0; }
     const queue = [];
     let working = false;
 
-    async function openFiles(files) {
-      await ready;
+    async function openFiles(files, note) {
       ignored = new Set();
-      trouble('');
+      trouble(note);
       for (const file of files) {
         const row = document.createElement('li'), name = document.createElement('span'), status = document.createElement('span');
         name.textContent = file.name || 'Pasted picture';
@@ -4498,6 +4754,7 @@ html, body { margin: 0; }
         ui.list.append(row);
         queue.push({ file, status, row, numbers: new Set(), cards: new Set(), unclear: 0, foreign: 0 });
       }
+      await ready;
       if (working) return;
       working = true;
       while (queue.length) {
@@ -4532,7 +4789,7 @@ html, body { margin: 0; }
     async function readFile(job) {
       const { file, status } = job, name = file.name || '';
       if (/^text\//.test(file.type) || /\.(txt|csv|tsv)$/i.test(name)) {
-        took(job, SQ.parseFrames(await file.text()).map(frame => ({ frame })));
+        took(job, SQ.parseFrames(await readText(file)).map(frame => ({ frame })));
         finish(job);
         return;
       }
@@ -4572,7 +4829,7 @@ html, body { margin: 0; }
           if (!live && performance.now() - drawnAt > 120) {
             drawnAt = performance.now();
             draw(item, item.picture.width, item.picture.height);
-            const all = job.cards.size && [...job.cards].every(card => card.incoming.complete);
+            const all = job.cards.size && complete(job.cards);
             say((all ? 'All codes are in. Still reading ' : 'Reading ') + name + (item.time === null ? '' : ', ' + part));
           }
           status.textContent = `${part}, ${count(job.numbers.size, 'code')} read`;
@@ -4588,17 +4845,25 @@ html, body { margin: 0; }
 
     // ---- Buttons ----
 
-    ui.camera.onclick = () => startCamera();
+    ui.camera.onclick = () => {
+      allowSound();
+      ignored = new Set();
+      startCamera();
+    };
     ui.cameras.onchange = () => startCamera(ui.cameras.value);
-    ui.window.hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
-    ui.window.onclick = () => start(async () => {
-      ui.cameras.replaceChildren();
-      return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 } });
-    });
+    ui.window.hidden = onPhone || !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+    ui.window.onclick = () => {
+      allowSound();
+      ignored = new Set();
+      start(async () => {
+        ui.cameras.textContent = '';
+        return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 } });
+      });
+    };
     ui.stop.onclick = stop;
     ui.open.onclick = ui.more.onclick = () => ui.files.click();
     ui.files.onchange = () => {
-      openFiles([...ui.files.files]);
+      openFiles([...ui.files.files], '');
       ui.files.value = ''; // so the same file can be chosen again
     };
     page.ondragover = event => {
@@ -4609,7 +4874,9 @@ html, body { margin: 0; }
     page.ondrop = event => {
       event.preventDefault();
       ui.view.classList.remove('qrr-over');
-      if (event.dataTransfer.files.length) openFiles([...event.dataTransfer.files]);
+      const isFolder = [...event.dataTransfer.items].filter(item => item.kind === 'file').map(item => (item.webkitGetAsEntry() || {}).isDirectory);
+      const files = [...event.dataTransfer.files].filter((file, i) => !isFolder[i]);
+      openFiles(files, isFolder.includes(true) ? 'Folders cannot be opened. Drop the files inside instead.' : '');
     };
     async function useText(text) {
       await ready;
@@ -4623,7 +4890,7 @@ html, body { margin: 0; }
     document.addEventListener('paste', event => {
       if (/^(INPUT|TEXTAREA)$/.test(event.target.tagName)) return;
       const files = [...event.clipboardData.files], text = event.clipboardData.getData('text');
-      if (files.length) openFiles(files);
+      if (files.length) openFiles(files, '');
       else if (text) useText(text);
     });
     addEventListener('beforeunload', event => {
@@ -4634,6 +4901,11 @@ html, body { margin: 0; }
   SQ.mountReader = mountReader;
 })(typeof self !== 'undefined' ? self : globalThis);
 if (self.document) SQ.mountReader(document.getElementById('reader')); // workers run this script too
+</script>
+<script>
+// Very old browsers stop at the script above.
+if (!document.querySelector('.qrr')) document.getElementById('reader').innerHTML =
+  '<h1>QR reader</h1><p>This browser is too old for this page. Please update it, or open the page in a current Chrome, Edge, Firefox or Safari.</p>';
 </script>
 </body>
 </html>

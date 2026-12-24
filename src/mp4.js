@@ -90,6 +90,7 @@
 
       const count = u32(stsz.start + 8), same = u32(stsz.start + 4), samples = [];
       if (!count) return null; // the frames are listed elsewhere (a "fragmented" file)
+      if (count > 5e6 || !same && count * 4 > stsz.end - stsz.start) return null; // the list is damaged
       for (let i = 0; i < count; i++) samples.push({ offset: 0, size: same || u32(stsz.start + 12 + i * 4), time: 0, key: !stss });
       for (let i = 0; stss && i < u32(stss.start + 4); i++) samples[u32(stss.start + 8 + i * 4) - 1].key = true;
 

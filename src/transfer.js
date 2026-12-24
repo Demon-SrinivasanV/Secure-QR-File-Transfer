@@ -140,6 +140,21 @@
     });
   };
 
+  /*
+   * Which of the places on the screen a code should take: `i` says which of the codes on
+   * that screen it is, and `screen` and `pass` which screen in which pass. All count from 0,
+   * and so do the places, row by row.
+   *
+   * It is another place on every screen and in every pass. If part of the screen can never
+   * be read, because of a reflection or because the camera does not see it all, that costs
+   * each group of codes only a few, and the next pass shows them somewhere else: one row
+   * and one column further on.
+   */
+  function placeOnScreen(i, screen, pass, columns, rows) {
+    var further = columns > 1 ? columns + 1 : 1; // in a single column there is only the next row
+    return (i + screen + pass * further) % (columns * rows);
+  }
+
   // ---- Resume codes: transfer id, chunk size, spares ----
 
   function resumeCode(id, chunkSize, spare) {
@@ -154,5 +169,6 @@
   }
 
   SQ.openTransfer = openTransfer;
+  SQ.placeOnScreen = placeOnScreen;
   SQ.resumeCode = resumeCode;
 })(typeof self !== 'undefined' ? self : globalThis);

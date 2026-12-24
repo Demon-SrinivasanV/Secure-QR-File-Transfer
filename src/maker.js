@@ -89,6 +89,12 @@
     return root.devicePixelRatio || 1;
   }
 
+  // Without the scrollbar of the page behind. On a Mac it floats above the page, but on
+  // Windows and Linux it takes some of the width and would cover the outermost codes.
+  function windowWidth() {
+    return document.documentElement.clientWidth || root.innerWidth;
+  }
+
   function group(n) { // 1234567 -> 1,234,567
     return String(n).replace(/\B(?=(\d{3})+$)/g, ',');
   }
@@ -213,7 +219,7 @@
     // How codes would be arranged on this screen, for one of the CAPTURES.
     function suggest(name) {
       var ratio = pixelRatio();
-      return arrange(Math.floor(root.innerWidth * ratio), Math.floor((root.innerHeight - BAR) * ratio), moduleSize(CAPTURES[name]), 0, 0);
+      return arrange(Math.floor(windowWidth() * ratio), Math.floor((root.innerHeight - BAR) * ratio), moduleSize(CAPTURES[name]), 0, 0);
     }
 
     function choose(chosen) {
@@ -225,20 +231,20 @@
       estimate();
     }
 
-    // Seconds for one pass of a file that does not compress.
+    // How long one pass of a file takes that does not compress. '' if it has too many codes.
     function passTime(name, grid, bytes) {
       var plan = SQ.plan(bytes, SQ.qrCapacity(grid.version, LEVEL), 10);
-      return plan ? Math.ceil(plan.layout.total / (grid.rows * grid.columns)) / CAPTURES[name].speed : Infinity;
+      return plan ? duration(Math.ceil(plan.layout.total / (grid.rows * grid.columns)) / CAPTURES[name].speed) : '';
     }
 
     function estimate() {
       var name, grid;
       for (name in CAPTURES) {
         grid = suggest(name);
-        ui['time-' + name].textContent = file ? duration(passTime(name, grid, file.size + 300)) : '';
+        ui['time-' + name].textContent = file ? passTime(name, grid, file.size + 300) : '';
       }
       grid = suggest(capture);
-      var count = grid.rows * grid.columns, codes = [], sample = 'QR MAKER ';
+      var count = grid.rows * grid.columns, codes = [], sample = 'QR MAKER ', time = file && passTime(capture, grid, file.size + 300);
       while (sample.length < SQ.qrCapacity(grid.version, LEVEL)) sample += (sample.length * 7919 % 2027).toString(36).toUpperCase();
       for (var n = 0; n < count; n++) {
         codes.push(SQ.qrEncode((n + sample).slice(0, SQ.qrCapacity(grid.version, LEVEL)), grid.version, LEVEL, n % 8));
@@ -247,10 +253,11 @@
       paintCodes(small, codes, grid);
       enlarge(small, ui.preview, 3);
       ui.estimate.textContent = (count === 1 ? 'One code' : count + ' codes') + ' at a time, ' + CAPTURES[capture].speed + ' times a second.' +
-        (file ? ' This file takes at most ' + duration(passTime(capture, grid, file.size + 300)) + ', less if it compresses well.' : '') +
+        (time ? ' This file takes at most ' + time + ', less if it compresses well.' : file ? ' This file is too large for them.' : '') +
         ' Nothing moves until you press Play, so there is time to aim the camera.';
     }
 
+    on(ui.file, 'click', function () { ui.file.value = ''; }); // so a file that was changed can be chosen again
     on(ui.file, 'change', function () {
       if (ui.file.files.length) choose(ui.file.files[0]);
     });
@@ -264,9 +271,11 @@
     on(setup, 'drop', function (event) {
       event.preventDefault();
       ui.drop.className = ui.drop.className.replace(' qrm-over', '');
-      var dropped = event.dataTransfer.files;
+      var dropped = event.dataTransfer.files, item = event.dataTransfer.items && event.dataTransfer.items[0];
+      var entry = item && item.webkitGetAsEntry && item.webkitGetAsEntry();
       if (!stage.hidden || cancelWork || !dropped.length) return;
       if (dropped.length > 1) fail(ui.error, 'One file at a time, please. To send several, zip them into one first.');
+      else if (entry && entry.isDirectory) fail(ui.error, 'That is a folder. Zip it first, then choose the zip file.');
       else choose(dropped[0]);
     });
     on(ui.reveal, 'click', function () {
@@ -295,7 +304,7 @@
     }
 
     on(ui.make, 'click', function () {
-      var grid = suggest(capture);
+      var grid = suggest(capture), resume = ui.resume.value.replace(/\s+/g, '');
       fail(ui.error);
       working(true);
       cancelWork = SQ.openTransfer(file, {
@@ -303,7 +312,7 @@
         password: ui.password.value,
         chars: SQ.qrCapacity(grid.version, LEVEL),
         spare: 10,
-        resume: ui.resume.value.replace(/\s+/g, '')
+        resume: resume
       }, function (part, what) {
         ui.done.style.width = Math.round(part * 100) + '%';
         ui.doing.textContent = what === 'key' ? 'Turning the password into a key' : 'Reading and compressing the file';
@@ -311,7 +320,7 @@
         cancelWork = null;
         working(false);
         if (error) fail(ui.error, error.message);
-        else openStage(transfer, !!ui.resume.value);
+        else openStage(transfer, !!resume);
       });
     });
     on(ui.cancel, 'click', function () {
@@ -353,6 +362,11 @@
 
     function openStage(opened, resumed) {
       count = extra = 0;
+      if (resumed) { // with as many spare codes as last time
+        for (var i = 0; i < ui.spare.options.length; i++) {
+          if (SQ.Layout.spareFor(opened.layout.chunks, +ui.spare.options[i].value) === opened.layout.spare) spare = +ui.spare.options[i].value;
+        }
+      }
       ui.speed.value = CAPTURES[capture].speed;
       stage.hidden = false;
       reserve(opened.total);
@@ -366,6 +380,7 @@
       ui.numbers.style.minWidth = 0;
       label(group(total) + '\u2013' + group(total), ' of ' + group(total) + ', pass 9');
       ui.numbers.style.minWidth = ui.numbers.offsetWidth + 'px';
+      label('\u00a0', '\u00a0'); // nothing to say until the first codes are painted
     }
 
     function label(numbers, rest) {
@@ -405,7 +420,7 @@
     // The arrangement of `count` codes (0 for the best number) of one version (or the best).
     function fit(version, least, count) {
       var ratio = pixelRatio(), height = root.innerHeight - Math.max(BAR, ui.bar.offsetHeight);
-      return arrange(Math.floor(root.innerWidth * ratio), Math.floor(height * ratio), least, version, count);
+      return arrange(Math.floor(windowWidth() * ratio), Math.floor(height * ratio), least, version, count);
     }
 
     function layOut() {
@@ -426,8 +441,9 @@
     }
 
     // Loads and paints the screen that starts at `index`, then calls ready(screen).
-    function paint(index, ready) {
-      var numbers = numbersFrom(index, grid.rows * grid.columns), forGrid = grid, forTransfer = transfer;
+    function paint(index, pass, ready) {
+      var places = grid.rows * grid.columns, screen = Math.floor(index / places);
+      var numbers = numbersFrom(index, places), forGrid = grid, forTransfer = transfer;
       transfer.load(numbers, function (error) {
         if (grid !== forGrid || transfer !== forTransfer) return; // changed meanwhile
         if (error) {
@@ -439,7 +455,8 @@
         for (var n = 0; n < numbers.length; n++) {
           // The data looks random, so one mask is as good as another. Taking a different one
           // in each pass makes a code that was hard to read look different the next time.
-          codes.push(SQ.qrEncode(transfer.text(numbers[n], n + 1, numbers.length, Math.floor(index / (grid.rows * grid.columns))), version, LEVEL, (numbers[n] + pass) % 8));
+          codes[SQ.placeOnScreen(n, screen, pass - 1, grid.columns, grid.rows)] =
+            SQ.qrEncode(transfer.text(numbers[n], n + 1, numbers.length, screen), version, LEVEL, (numbers[n] + pass) % 8);
         }
         paintCodes(canvas, codes, grid);
         ready({ index: index, numbers: numbers, canvas: canvas });
@@ -448,7 +465,7 @@
 
     function show() {
       if (ahead && ahead.index === position) display(ahead);
-      else paint(position, display);
+      else paint(position, pass, display);
     }
 
     function display(screen) {
@@ -458,14 +475,14 @@
       canvas.style.width = canvas.width / ratio + 'px';
       canvas.style.height = canvas.height / ratio + 'px';
       // Whole screen pixels, or the browser would blur the edges.
-      canvas.style.left = Math.floor((root.innerWidth * ratio - canvas.width) / 2) / ratio + 'px';
+      canvas.style.left = Math.max(0, Math.floor((windowWidth() * ratio - canvas.width) / 2)) / ratio + 'px';
       canvas.style.top = Math.max(0, Math.floor(((root.innerHeight - ui.bar.offsetHeight) * ratio - canvas.height) / 2)) / ratio + 'px';
       var text = numbers.length === 1 ? group(last) : last - numbers[0] === numbers.length - 1
         ? group(numbers[0]) + '\u2013' + group(last) : group(numbers[0]) + ' \u2026 ' + group(last);
       label(text, ' of ' + group(transfer.total) + (pass > 1 ? ', pass ' + pass : ''));
       describe();
       ahead = null;
-      paint(following(1), function (next) { ahead = next; });
+      paint(following(1), pass + (startsOver(1) ? 1 : 0), function (next) { ahead = next; });
       transfer.load(numbersFrom(position + grid.rows * grid.columns, 200), function () {});
     }
 
@@ -481,10 +498,14 @@
       return ((Math.floor(position / places) + steps) % screens + screens) % screens * places;
     }
 
+    // Whether going on by `steps` leads back to the start. A single screen just stays on.
+    function startsOver(steps) {
+      return steps > 0 && following(steps) <= position && length > grid.rows * grid.columns;
+    }
+
     function move(steps) {
-      var next = following(steps);
-      if (steps > 0 && next <= position && length > grid.rows * grid.columns) pass++;
-      position = next;
+      if (startsOver(steps)) pass++;
+      position = following(steps);
       show();
     }
 
@@ -557,6 +578,9 @@
     on(ui.back, 'click', function () { pause(); move(-1); });
     on(ui.speed, 'change', describe);
     on(ui.only, 'change', applyOnly);
+    on(ui.only, 'keydown', function (event) {
+      if (event.keyCode === 13) ui.only.blur(); // counts as a change in every browser, and the space bar plays again
+    });
     on(ui.all, 'click', function () { ui.only.value = ''; applyOnly(); });
     on(ui.settings, 'click', function () { ui.more.hidden = !ui.more.hidden; });
     on(ui.count, 'change', function () { count = +ui.count.value; position = 0; layOut(); });

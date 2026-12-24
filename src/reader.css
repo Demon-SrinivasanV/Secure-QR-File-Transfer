@@ -3,12 +3,12 @@
 .qrr {
   --navy: #0b3b84; --pale: #dbe3ef; --green: #00944a; --amber: #ffb81c; --red: #e4002b; --quiet: #3c4654;
   --signs: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
-  color: #000; background: #fff; min-height: 100vh; padding: 32px clamp(16px, 4vw, 64px) 60px;
+  color-scheme: only light; color: #000; background: #fff; min-height: 100vh; padding: 32px 4vw 60px; padding: 32px clamp(16px, 4vw, 64px) 60px;
   font: 17px/1.5 "Segoe UI", "Helvetica Neue", "Noto Sans", Arial, sans-serif;
 }
 .qrr, .qrr * { box-sizing: border-box; }
 .qrr [hidden] { display: none !important; }
-.qrr :is(h1, h2, button, label, summary, .qrr-say) { font-family: var(--signs); font-weight: 600; }
+.qrr h1, .qrr h2, .qrr button, .qrr label, .qrr summary, .qrr .qrr-say { font-family: var(--signs); font-weight: 600; }
 .qrr h1 { font-size: clamp(28px, 3.6vw, 50px); line-height: 1.05; letter-spacing: -0.5px; margin: 0 0 12px; text-wrap: balance; }
 .qrr h2 { font-size: 26px; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
 .qrr p { margin: 0 0 12px; }
@@ -21,20 +21,23 @@
 .qrr button.qrr-main { background: var(--navy); color: #fff; }
 .qrr button.qrr-main:hover { background: #072a61; }
 .qrr button.qrr-small { font-size: 16px; min-height: 36px; padding: 0 12px; }
-.qrr :is(input, select, textarea) { font: inherit; color: #000; background: #fff; border: 2px solid #000; border-radius: 0; padding: 7px 10px; }
-.qrr :is(button, input, select, textarea, summary):focus-visible { outline: 4px solid var(--amber); outline-offset: 2px; }
+.qrr input, .qrr select, .qrr textarea { font: inherit; color: #000; background: #fff; border: 2px solid #000; border-radius: 0; padding: 7px 10px; }
+.qrr button:focus-visible, .qrr input:focus-visible, .qrr select:focus-visible, .qrr textarea:focus-visible, .qrr summary:focus-visible { outline: 4px solid var(--amber); outline-offset: 2px; }
 
 .qrr-desk { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 32px clamp(24px, 4vw, 64px); align-items: start; }
 
-.qrr-view { position: relative; aspect-ratio: 16 / 9; border: 16px solid #000; background: #fff; transition: border-color .15s; }
+/* The contrast themes of Windows replace all colours. Where the colour is the message, it has to stay. */
+.qrr-view, .qrr-bar, .qrr-key i { forced-color-adjust: none; }
+.qrr-view { position: relative; aspect-ratio: 16 / 9; border: 16px solid #000; background: #fff; color: #000; transition: border-color .15s; }
 .qrr-view.qrr-on { background: #000; }
 .qrr-view[data-light=part] { border-color: var(--amber); }
 .qrr-view[data-light=read] { border-color: var(--green); }
 .qrr-view.qrr-over { border-color: var(--navy); background: #e4edfb; }
-.qrr-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.qrr-flash { position: absolute; inset: 0; border: 44px solid var(--green); opacity: 0; pointer-events: none; }
-.qrr-invite { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 20px clamp(16px, 4vw, 56px); overflow: auto; }
+.qrr-view canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.qrr-flash { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 44px solid var(--green); opacity: 0; pointer-events: none; }
+.qrr-invite { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 20px 4vw; padding: 20px clamp(16px, 4vw, 56px); overflow: auto; }
 .qrr-invite p { max-width: 36em; }
+.qrr:not(.qrr-phone) .qrr-touch, .qrr-phone .qrr-mouse { display: none; }
 .qrr-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
 .qrr-say { font-size: clamp(22px, 2.4vw, 32px); line-height: 1.2; min-height: 1.2em; margin: 16px 0 14px !important; }
@@ -49,7 +52,7 @@
 .qrr-files .qrr-bad { flex-basis: 100%; }
 .qrr details { margin-bottom: 14px; }
 .qrr summary { cursor: pointer; font-size: 17px; }
-.qrr textarea { display: block; width: 100%; height: 110px; margin: 8px 0; font-size: 15px; }
+.qrr textarea { display: block; width: 100%; height: 110px; margin: 8px 0; font-size: 16px; }
 
 .qrr-note { font-size: 15px; color: var(--quiet); }
 .qrr-bad { border-left: 8px solid var(--red); padding: 4px 0 4px 12px; }
@@ -73,4 +76,20 @@
   .qrr-desk { grid-template-columns: minmax(0, 1fr); }
   .qrr-view { border-width: 12px; }
   .qrr-view:not(.qrr-on) { aspect-ratio: auto; padding: 12px 0; }
+  .qrr-files { max-height: 132px; } /* leaves room for the received files below */
+  .qrr-view.qrr-on { aspect-ratio: var(--shape, 1.78); max-height: 62vh; margin: 0 auto; }
+}
+/* Browsers from before 2021 know neither aspect-ratio nor gaps in a row. */
+@supports not (aspect-ratio: 1) {
+  .qrr-view.qrr-on { height: 56vw; max-height: 62vh; }
+  .qrr-row > * { margin: 0 10px 10px 0; }
+  .qrr-card { margin-top: 30px; }
+}
+/* A phone on its side: the whole picture, and everything there is to press next to it. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .qrr { padding-top: 10px; }
+  .qrr-watching .qrr-name { display: none; }
+  .qrr-watching .qrr-desk > section:first-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 26%); gap: 0 16px; align-content: start; }
+  .qrr-watching .qrr-desk > section:first-child > * { grid-column: 2; }
+  .qrr-watching .qrr-desk > section:first-child > .qrr-view { grid-column: 1; grid-row: 1 / span 6; margin: 0; aspect-ratio: auto; max-height: none; height: calc(100vh - 20px); height: calc(100svh - 20px); }
 }

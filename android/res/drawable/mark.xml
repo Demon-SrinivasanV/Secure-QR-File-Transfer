@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The green corner square of a QR code. 108 wide, of which the middle 66 are always visible. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#00944a" android:fillType="evenOdd"
+        android:pathData="M33,33h42v42h-42z M39,39v30h30v-30z M45,45h18v18h-18z" />
+</vector>
