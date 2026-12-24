@@ -1,48 +1,69 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/flags-night.svg">
+  <img src="docs/flags-day.svg" alt="Animation: signal flags spell the name Secure QR File Transfer. They turn over, and each one shows a numbered QR code. A phone reads all twenty codes, and a picture of a lighthouse appears on it.">
+</picture>
+
 # Secure QR File Transfer
 
-Get files off a computer that is not connected to anything, by filming its screen.
-
-![Animation: an isolated computer shows a file as numbered QR codes, a phone films them, and your own computer rebuilds the file from the film](docs/how-it-works.svg)
+**Get files off a computer that is not connected to anything, by filming its screen.**
 
 Some computers are kept away from every network on purpose. This tool gets files out of them without plugging anything in: no cable, no USB stick, no internet. The file leaves the computer as light from its screen, in the form of QR codes, and a phone films them.
 
+<details>
+<summary>The flags above carry a real file. Catch it.</summary>
+<br>
+
+1. [Download the ZIP file](../../archive/refs/heads/main.zip), unpack it, and open `qr-reader.html` with a double click.
+2. Take a screenshot of the flags while all twenty codes are showing. If you are not quick enough, use [this picture, which holds still](docs/flags-still.png).
+3. Paste it into the page, or drop it there. Press **Save file**, and you have a picture that came to you as light.
+
+</details>
+
+<a href="#the-idea"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/flags/line-i-night.svg"><img src="docs/flags/line-i-day.svg" width="100" alt="The idea"></picture></a><a
+href="#what-you-need"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/flags/line-w-night.svg"><img src="docs/flags/line-w-day.svg" width="100" alt="What you need"></picture></a><a
+href="#step-by-step"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/flags/line-s-night.svg"><img src="docs/flags/line-s-day.svg" width="100" alt="Step by step"></picture></a><a
+href="#the-phone-app"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/flags/line-a-night.svg"><img src="docs/flags/line-a-day.svg" width="100" alt="The phone app"></picture></a><a
+href="#when-codes-are-missing"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/flags/line-m-night.svg"><img src="docs/flags/line-m-day.svg" width="100" alt="When codes are missing"></picture></a><a
+href="#how-long-it-takes"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/flags/line-h-night.svg"><img src="docs/flags/line-h-day.svg" width="100" alt="How long it takes"></picture></a><a
+href="#questions-and-answers"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/flags/line-q-night.svg"><img src="docs/flags/line-q-day.svg" width="100" alt="Questions and answers"></picture></a><a
+href="#for-technical-readers"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/flags/line-t-night.svg"><img src="docs/flags/line-t-day.svg" width="100" alt="For technical readers"></picture></a>
+
+## The idea<a href="#the-idea"><img align="left" width="30" src="docs/flags/i.svg" alt=""></a>
+
+For centuries, ships have talked across open water without a wire. One hoists flags, the other reads them from afar.
+
+Now imagine that a ship wants to send a picture. It cuts the picture into pieces, numbers them, and hoists one after the other. On the other ship somebody films this, and puts the pieces together by their numbers.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/ships-night.svg">
+  <img src="docs/ships-day.svg" alt="Animation: two ships with open water between them. A picture on the first sail is cut into twelve numbered pieces. Each piece is hoisted as a QR code, a sailor on the other ship films it, and the pieces come together again on the second sail.">
+</picture>
+
+This tool does the same with files. The flags are QR codes: patterns of small black and white squares that a camera can read. Each code carries one piece of the file together with its number. So it does not matter in which order the pieces arrive, and it is always clear which ones are missing.
+
 It works with any kind of file: documents, pictures, videos, ZIP files, programs.
 
-- [The idea](#the-idea)
-- [What you need](#what-you-need)
-- [Step by step](#step-by-step)
-- [The app for phones and tablets](#the-app-for-phones-and-tablets)
-- [When codes are missing](#when-codes-are-missing)
-- [How long it takes](#how-long-it-takes)
-- [Questions and answers](#questions-and-answers)
-- [For technical readers](#for-technical-readers)
+## What you need<a href="#what-you-need"><img align="left" width="30" src="docs/flags/w.svg" alt=""></a>
 
-## The idea
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/stations-night.svg">
+  <img src="docs/stations-day.svg" alt="Animation: the isolated computer shows one screen of QR codes after the other, and a phone films them. Then the film goes to your own computer, a map of all codes fills up, and the file is there.">
+</picture>
 
-Imagine you want to give a picture to a friend in the house across the street, but you cannot leave your room. You cut the picture into pieces, number them, and hold them up at the window one after the other. Your friend films this, and later puts the pieces together by their numbers.
+- **The isolated computer** needs a web browser and the file `qr-maker.html`. This page shows your file as QR codes.
+- **The phone** films them. A webcam or a screen recorder works too.
+- **Your own computer** needs a web browser and the file `qr-reader.html`. This page turns the film back into your file.
 
-![Animation: a picture is cut into twelve numbered pieces, each piece becomes a QR code, and the numbers put the pieces back in order](docs/pieces.svg)
-
-This tool does the same with files. A QR code is a pattern of small black and white squares that a camera can read. Each code carries one piece of the file together with its number. So it does not matter in which order the pieces arrive, and it is always clear which ones are missing.
-
-## What you need
-
-| Where | What |
-|---|---|
-| The isolated computer | A web browser and the file `qr-maker.html`. This page shows your file as QR codes. |
-| In front of its screen | A phone that films. A webcam or a screen recorder works too. |
-| Your own computer | A web browser and the file `qr-reader.html`. This page turns the film back into your file. |
-
-There is nothing to install, and neither page needs the internet. They are made for Windows, macOS and Linux alike. To get them, press the green **Code** button at the top of this page, then **Download ZIP**, and unpack it. The two pages are all you need from it.
+**[Download the ZIP file](../../archive/refs/heads/main.zip)** and unpack it. The two pages are all you need from it. There is nothing to install, and neither page needs the internet. They are made for Windows, macOS and Linux alike.
 
 `qr-maker.html` has to be brought to the isolated computer once, in the way files normally get there.
 
-Or let the phone do more than film: with [the app](#the-app-for-phones-and-tablets), it reads the codes itself and saves the file. Then you need neither a film nor a second computer.
+Or let the phone do more than film: with [the app](#the-phone-app), it reads the codes itself and saves the file. Then you need neither a film nor a second computer.
 
 > [!IMPORTANT]
 > Only move files that you are allowed to take off that computer.
 
-## Step by step
+## Step by step<a href="#step-by-step"><img align="left" width="30" src="docs/flags/s.svg" alt=""></a>
 
 Try it with a small file first. After a minute you know whether your phone and your screen get along.
 
@@ -52,18 +73,25 @@ Try it with a small file first. After a minute you know whether your phone and y
 
 *Slowed down. In reality, six screens are shown every second.*
 
-Open `qr-maker.html` with a double click and fill in the form:
+<img align="right" width="400" src="docs/maker-form.png" alt="The form of the QR maker, with the numbers 1 to 4 next to its parts">
 
-<img src="docs/maker-form.png" width="628" alt="The form of the QR maker, with the numbers 1 to 4 next to its parts">
+Open `qr-maker.html` with a double click and fill in the form.
 
 1. **File.** Click here to choose your file, or drop it here.
 2. **Password.** You can leave this empty. But then anyone who films the screen, or finds your film, has the file.
 3. **What will record this screen?** For a phone, keep the first choice. The time on the right tells you how long your file will take.
 4. **Make QR codes.** The first codes appear. Nothing moves yet, so there is time to set up the phone.
 
+<br clear="right">
+
 ### 2. Film the screen
 
-![Good: the phone is held sideways and close, so that the screen fills the picture. Bad: too far away, a lamp reflected in the screen, or the phone held upright](docs/filming.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/filming-night.svg">
+  <img src="docs/filming-day.svg" alt="Good: the phone is held sideways and close, so that the screen fills the picture. Bad: too far away, a lamp reflected in the screen, or the phone held upright.">
+</picture>
+
+At sea, the striped flag means yes, and the checkered one means no.
 
 1. Press **Full screen** and point the phone at the screen. A stand is best.
 2. Start filming, and only then press **Play**.
@@ -90,36 +118,42 @@ These are the controls below the codes:
 
 "Every byte was checked" means that the file is exactly the same as the original. A damaged file is never offered for saving.
 
-If you chose a password, the reader asks for it:
+<img align="right" width="400" src="docs/password.png" alt="The QR reader says that the file is encrypted and asks for the password">
 
-<img src="docs/password.png" width="454" alt="The QR reader says that the file is encrypted and asks for the password">
+If you chose a password, the reader asks for it.
 
 Without a password, treat the film like the file itself, and delete it when you are done.
 
+<br clear="right">
+
 ### Without a film: use a camera directly
 
-If your own computer has a camera that can see the other screen, you do not need to film. Press **Start camera** in the reader. [The app](#the-app-for-phones-and-tablets) does the same on a phone. The frame around the picture tells you how it is going:
+If your own computer has a camera that can see the other screen, you do not need to film. Press **Start camera** in the reader. [The app](#the-phone-app) does the same on a phone.
+
+![Animation of the QR reader with a camera: yellow while a lamp hides some codes, then a green flash for every screen that was read](docs/live-camera.gif)
+
+The frame around the picture tells you how it is going:
 
 | Black | Yellow | Green |
 |---|---|---|
-| ![Black frame: Looking for QR codes](docs/frame-black.png) | ![Yellow frame: 11 of 15 codes on this screen read. Hold still.](docs/frame-yellow.png) | ![Green frame: Codes 1 to 15 read. Show the next.](docs/frame-green.png) |
+| ![Black frame: Looking for QR codes](docs/frame-black.png) | ![Yellow frame: 4 of 8 codes on this screen read. Hold still.](docs/frame-yellow.png) | ![Green frame: Codes 1 to 8 read. Show the next.](docs/frame-green.png) |
 | No codes have been found yet. | Some codes on the screen cannot be read yet. Hold still, move closer, or turn off the lamp. | Every code on the screen has been read. Go on to the next screen. |
 
 Each time a screen is done, the green frame flashes and you hear a beep. Then press **Next** on the isolated computer. You can also press **Play** there and let it run.
 
-![Animation of the QR reader with a camera: yellow while a lamp hides some codes, then a green flash for every screen that was read](docs/live-camera.gif)
+## The phone app<a href="#the-phone-app"><img align="left" width="30" src="docs/flags/a.svg" alt=""></a>
 
-## The app for phones and tablets
+The QR reader is also an app, for phones and tablets. It reads the codes while you point it at the screen, tells you at once if one is missing, and saves the file.
 
-The QR reader is also an app. The phone then reads the codes while you point it at the screen, tells you at once if one is missing, and saves the file.
-
-![The app on a phone in three steps: press Start camera, hold the phone sideways while it flashes green for every screen it has read, and save the file when it says Complete](docs/app.png)
+![Animation of the app on a phone held sideways: Start camera is pressed, the phone flashes green for every screen it has read, and the complete file is saved](docs/app.gif)
 
 On the isolated computer, everything stays [as described above](#1-show-the-codes-on-the-isolated-computer): make the codes and press **Full screen**. Then press **Start camera** in the app, point the phone at the screen, and press **Play** on the isolated computer. When the app says that all codes are in, press **Stop** and save the file.
 
 Films and screenshots can be opened in the app as well.
 
-### Android
+<details>
+<summary><b>Install it on Android</b></summary>
+<br>
 
 You need Android 7 or newer.
 
@@ -131,7 +165,11 @@ The app asks for the camera and nothing else. It does not have the permission to
 
 From 2027, Google wants phones to ask for one more step before they accept apps like this one: a restart and a wait of 24 hours, once per phone. [Google explains it here.](https://developer.android.com/developer-verification/guides/faq)
 
-### iPhone and iPad
+</details>
+
+<details>
+<summary><b>Install it on an iPhone or iPad</b></summary>
+<br>
 
 Apple does not let you install an app by tapping a file. There are two other ways.
 
@@ -150,24 +188,31 @@ Apple does not let you install an app by tapping a file. There are two other way
 
 With a normal account, the app works for 7 days and then has to be installed again in the same way. With a paid developer account it works for a year. On an iPad, Apple's app Swift Playground can also open the folder, without a Mac.
 
+</details>
+
 > [!NOTE]
 > The Android app was tested on virtual phones, and the iPhone app only as a program on a Mac. See [what has been tested](#what-has-been-tested).
 
-## When codes are missing
+## When codes are missing<a href="#when-codes-are-missing"><img align="left" width="30" src="docs/flags/m.svg" alt=""></a>
 
-This is normal, and you do not have to start again. A few missed codes usually repair themselves, because there is one spare for every ten codes, and a spare can replace any code near it. If too many were missed, the reader tells you which ones to show again.
+Sometimes a code gets lost. The film was blurred, a lamp was in the way or, out at sea, a gull took it. This is normal, and you do not have to start again.
 
-![Animation: a single missed code is replaced by a spare. When more are missed, the reader lists the number, it is typed into Show only, and filmed again](docs/spare-codes.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/gulls-night.svg">
+  <img src="docs/gulls-day.svg" alt="Animation: a gull carries off one of ten codes, and the spare code takes its place. Then gulls carry off three codes. The spare replaces one of them, and the other two are shown again.">
+</picture>
 
-This is how it looks. The missed codes are red, and their numbers are listed below. Type them into **Show only** on the isolated computer, film once more, and open the second film too:
+There is one spare for every ten codes, and a spare can replace any code near it. So a few missed codes usually repair themselves. If too many were missed, the reader tells you which ones to show again.
 
-![Animation: the reader shows codes 31 to 45 in red, the numbers are typed into Show only on the QR maker, and a second film completes the file](docs/missed-codes.gif)
+The missed codes are red, and their numbers are listed below. Type them into **Show only** on the isolated computer, film once more, and open the second film too:
 
-The reader may say that it needs "at least 7 of these". The spares then make up for the rest, so the file is often complete before every listed code has been shown.
+![Animation: the reader shows codes 17 to 24 in red, the numbers are typed into Show only on the QR maker, and a second film completes the file](docs/missed-codes.gif)
+
+The reader may say that it needs "at least 4 of these". The spares then make up for the rest, so the file is often complete before every listed code has been shown.
 
 You can add as many films as you like, in any order, even days later. The reader remembers what it has.
 
-## How long it takes
+## How long it takes<a href="#how-long-it-takes"><img align="left" width="30" src="docs/flags/h.svg" alt=""></a>
 
 | Size of the file | Phone or webcam | Phone filming in 4K, or a screen recorder |
 |---|---|---|
@@ -182,6 +227,7 @@ Gigabytes are possible, but plan for hours. Film in several parts, or use a came
 
 <details>
 <summary>Times for a 4K screen (3840 × 2160)</summary>
+<br>
 
 | Size of the file | Phone or webcam | Phone filming in 4K | Screen recorder |
 |---|---|---|---|
@@ -191,42 +237,97 @@ Gigabytes are possible, but plan for hours. Film in several parts, or use a came
 
 </details>
 
-## Questions and answers
+## Questions and answers<a href="#questions-and-answers"><img align="left" width="30" src="docs/flags/q.svg" alt=""></a>
 
-**Is anything ever connected to the isolated computer?**
+<details>
+<summary><b>Is anything ever connected to the isolated computer?</b></summary>
+<br>
+
 No. The camera only looks at its screen.
 
-**Is my file sent over the internet?**
+</details>
+
+<details>
+<summary><b>Is my file sent over the internet?</b></summary>
+<br>
+
 No. Everything happens on your own devices. Both pages even tell the browser to refuse any connection.
 
-**Can someone else read my film?**
+</details>
+
+<details>
+<summary><b>Can someone else read my film?</b></summary>
+<br>
+
 With a password, only if they know it, so choose a long one, such as several unrelated words. Without a password, yes.
 
-**Many codes are missed. What can I do?**
+</details>
+
+<details>
+<summary><b>Many codes are missed. What can I do?</b></summary>
+<br>
+
 Look at the [pictures on filming](#2-film-the-screen) again: hold the phone sideways, let the screen fill the picture, and avoid lamps. A stand and filming in 4K help a lot. If it is still not enough, choose fewer screens per second, or press **Bigger codes** in the settings. Bigger codes get new numbers, so the reader then starts over.
 
-**The reader cannot open my film.**
+</details>
+
+<details>
+<summary><b>The reader cannot open my film.</b></summary>
+<br>
+
 Many phones film in a format called HEVC, which some browsers cannot play. Try Chrome or Edge. On Windows, it also depends on the graphics card. If that does not help, or if you use Linux, film again in H.264: on an iPhone choose Settings, Camera, Formats, **Most Compatible**. On other phones, turn off HEVC in the settings of the camera app.
 
-**Is there anything special about Linux?**
+</details>
+
+<details>
+<summary><b>Is there anything special about Linux?</b></summary>
+<br>
+
 Two things. The Firefox and Chromium that come with Ubuntu can only open files inside your home folder, so put the pages there. And Firefox needs the package `ffmpeg` to open films from a phone.
 
-**Does the isolated computer need a modern browser?**
+</details>
+
+<details>
+<summary><b>Does the isolated computer need a modern browser?</b></summary>
+<br>
+
 No. The QR maker works in browsers from 2017 on, and even in Internet Explorer 11, which older Windows servers still have. If that one asks, choose **Allow blocked content**. Only the reader needs a current browser.
 
-**I closed the QR maker before everything was read.**
+</details>
+
+<details>
+<summary><b>I closed the QR maker before everything was read.</b></summary>
+<br>
+
 Open it again and choose **Continue an earlier transfer**. Pick the same file, enter the same password, and type in the resume code. The reader shows it under "The QR maker was closed?".
 
-**I closed the reader.**
+</details>
+
+<details>
+<summary><b>I closed the reader.</b></summary>
+<br>
+
 Open it again in the same browser. Everything it has read is still there, until you press **Remove**.
 
-**Can the phone do all of it, without a second computer?**
-Yes, with [the app](#the-app-for-phones-and-tablets). Simply opening `qr-reader.html` on the phone is not enough, because phones only allow the camera on pages from an https server.
+</details>
 
-**Are the pictures on this page real?**
-The two pages and the app in them are real, and so are the codes. The rooms, phones and lamps around them are drawn.
+<details>
+<summary><b>Can the phone do all of it, without a second computer?</b></summary>
+<br>
 
-## For technical readers
+Yes, with [the app](#the-phone-app). Simply opening `qr-reader.html` on the phone is not enough, because phones only allow the camera on pages from an https server.
+
+</details>
+
+<details>
+<summary><b>Are the pictures on this page real?</b></summary>
+<br>
+
+The two pages are real, and so are all the codes. The ships, gulls, rooms and lamps around them are drawn. The recording of the app shows the page inside it, in a browser window of the size of a phone.
+
+</details>
+
+## For technical readers<a href="#for-technical-readers"><img align="left" width="30" src="docs/flags/t.svg" alt=""></a>
 
 ### Security
 
@@ -292,6 +393,7 @@ Android accepts a new version of an app only if it is signed with the same key a
 
 - Complete transfers from the QR maker's screen to the saved file, by screenshots, screen recordings and a simulated camera, with and without a password: in Chrome and Firefox, on a Mac with an Apple processor, and on Linux and Windows 11 with an x86 processor. On Windows in Edge as well.
 - Simulated phone videos in H.264 and HEVC, up to 4K, with blur, noise, shaking, a lamp in front of some codes, and frames caught halfway through a change. Also films made by the encoder of Windows, and films that are damaged.
+- The flags at the top of this page: screenshots of them, in light and dark mode, pasted into the reader give back the picture they carry. A simulated phone camera read all twenty codes as well.
 - Screens that are scaled from 67% to 300%, as laptops often are.
 - The reader and the QR maker in WebKit, the engine of Safari.
 - Older browsers: the QR maker in the engine of Internet Explorer 11 and in Chromium 60 from 2017, and the reader in Chromium 70 from 2018.
@@ -308,3 +410,13 @@ This project began as a Python script. Its codes have a different format, which 
 ```bash
 git show a936c07:Secure_QR_File_Transfer.py > Secure_QR_File_Transfer.py
 ```
+
+### License
+
+You may use, change and share all of this under the [MIT License](LICENSE).
+
+<br>
+
+<a href="#secure-qr-file-transfer"><img src="docs/flags/uw.svg" width="150" alt="Signal flags U and W"></a>
+
+At sea, these two flags together mean: I wish you a pleasant voyage.
